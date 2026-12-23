@@ -71,7 +71,7 @@ button[aria-pressed="false"] span { color: var(--muted); }
 .primary:enabled:hover { background: #e8be80; }
 .desk {
   min-height: calc(100dvh - 76px);
-  padding: clamp(22px, 6vh, 74px) 14px 18px;
+  padding: clamp(22px, 6vh, 74px) 5% 18px;
   background: radial-gradient(ellipse at 50% 70%, var(--scene-glow, #302118) 0%, var(--scene-mid, #1b1813) 42%, var(--scene-edge, #11110e) 80%);
 }
 body[data-scene="night"] { --scene-glow: #26395a; --scene-mid: #161f34; --scene-edge: #0b101c; }
@@ -84,7 +84,6 @@ body[data-scene="custom"] {
 }
 .document-bar, .footer {
   margin: 0 auto;
-  max-width: 930px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -118,7 +117,6 @@ body[data-scene="custom"] {
   --paper-inset: 31px;
   --strike-time: 95ms;
   --paper-time: 480ms;
-  max-width: 1000px;
   margin: auto;
   position: relative;
   transition: --strike-x var(--strike-time) cubic-bezier(.18,.8,.35,1),
