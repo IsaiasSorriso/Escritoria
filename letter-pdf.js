@@ -42,9 +42,6 @@
     paper.addColorStop(1, '#ebd4ab');
     context.fillStyle = paper;
     context.fillRect(0, 0, pageWidth, pageHeight);
-    context.strokeStyle = '#bd9363';
-    context.lineWidth = 0.75;
-    context.strokeRect(30, 30, pageWidth - 60, pageHeight - 60);
     context.fillStyle = '#3f231b';
     context.textBaseline = 'top';
     return { canvas, context };
