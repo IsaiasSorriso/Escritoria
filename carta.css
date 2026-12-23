@@ -212,7 +212,15 @@
   font: 16px/1.75 "Courier New", monospace;
   margin: 16px 0;
 }
-.write-letter { display: block; width: fit-content; margin: 24px auto 0; }
+.received-letter-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+#letter-download-status:empty { display: none; }
 #invalid-letter a { display: inline-block; margin-top: 18px; }
 @media (max-width: 450px) {
   .letters-main { padding-top: 34px; }

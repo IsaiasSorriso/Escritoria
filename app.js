@@ -3,6 +3,11 @@ const compactPaperFraction = 0.29;
 const maxEffectsGain = 4;
 const title = document.querySelector('#title');
 const writing = document.querySelector('#writing');
+const paperImages = document.querySelector('#paper-images');
+const imageFiles = document.querySelector('#image-files');
+const imageStatus = document.querySelector('#image-status');
+const addImageButton = document.querySelector('#add-image');
+const downloadButton = document.querySelector('#download-button');
 const feed = document.querySelector('#feed');
 const machine = document.querySelector('.machine');
 const paper = document.querySelector('.paper');
@@ -17,7 +22,8 @@ const count = document.querySelector('#count');
 const saved = document.querySelector('#saved');
 const drafts = document.querySelector('#drafts');
 const draftList = document.querySelector('#draft-list');
-const soundButton = document.querySelector('#sound-button');
+const soundMenu = document.querySelector('.sound-menu');
+const soundButton = document.querySelector('#mute-button');
 const volumeControl = document.querySelector('#effects-volume');
 const volumeValue = document.querySelector('#volume-value');
 const appearance = document.querySelector('#appearance');
@@ -98,8 +104,10 @@ function save() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(state));
     saved.textContent = 'Salvo neste navegador';
+    return true;
   } catch {
     saved.textContent = 'Falha ao salvar. Baixe seu texto.';
+    return false;
   }
 }
 
@@ -109,7 +117,7 @@ function sizePaper() {
 }
 
 function showWordCount() {
-  clearButton.disabled = writing.value.length === 0;
+  clearButton.disabled = writing.value.length === 0 && !activeDraft().images?.length;
   const words = writing.value.trim().match(/\S+/gu)?.length ?? 0;
   count.textContent = words + (words === 1 ? ' palavra' : ' palavras');
 }
@@ -119,6 +127,7 @@ function showDraft() {
   const draft = activeDraft();
   title.value = draft.title;
   writing.value = draft.body;
+  renderPaperImages();
   writing.setSelectionRange(0, 0);
   sizePaper();
   showWordCount();
@@ -385,17 +394,23 @@ window.addEventListener('resize', () => {
 
 soundButton.addEventListener('click', () => {
   state.sound = !state.sound;
-  soundButton.setAttribute('aria-pressed', state.sound);
+  updateVolume();
   playKey(false);
   save();
 });
 
 function updateVolume() {
+  soundButton.setAttribute('aria-pressed', state.sound);
+  soundMenu.toggleAttribute('data-muted', !state.sound || state.volume === 0);
   volumeValue.textContent = state.volume + '%';
   if (effectsGain) {
     effectsGain.gain.value = maxEffectsGain * state.volume / 100;
   }
 }
+
+document.addEventListener('click', event => {
+  if (soundMenu.open && !soundMenu.contains(event.target)) soundMenu.open = false;
+});
 
 volumeControl.addEventListener('input', () => {
   state.volume = volumeControl.valueAsNumber;
@@ -545,7 +560,94 @@ focusButton.addEventListener('click', () => {
   setFocusMode(!document.body.classList.contains('focus-mode'));
 });
 window.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && document.body.classList.contains('focus-mode')) setFocusMode(false);
+  if (event.key !== 'Escape') return;
+  if (soundMenu.open) {
+    soundMenu.open = false;
+    soundMenu.querySelector('summary').focus();
+  } else if (document.body.classList.contains('focus-mode')) setFocusMode(false);
+});
+
+function renderPaperImages() {
+  const images = activeDraft().images ?? [];
+  paperImages.hidden = images.length === 0;
+  paperImages.replaceChildren(...images.map((source, index) => {
+    const figure = document.createElement('figure');
+    figure.className = 'paper-image';
+    const image = document.createElement('img');
+    image.src = source;
+    image.alt = 'Imagem ' + (index + 1) + ' do caderno';
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = '✕';
+    remove.setAttribute('aria-label', 'Remover imagem ' + (index + 1));
+    remove.addEventListener('click', () => {
+      images.splice(index, 1);
+      renderPaperImages();
+      showWordCount();
+      save();
+      writing.focus({ preventScroll: true });
+    });
+    figure.append(image, remove);
+    return figure;
+  }));
+}
+
+async function addPaperImages(files) {
+  if (!files.length || addImageButton.disabled) return;
+  const draft = activeDraft();
+  const images = draft.images ??= [];
+  addImageButton.disabled = true;
+  imageStatus.textContent = 'Preparando imagens…';
+  let issue = '';
+  let added = 0;
+  try {
+    for (const file of files) {
+      if (images.length >= 6) {
+        issue = 'Cada folha aceita até seis imagens.';
+        break;
+      }
+      try {
+        const source = await preparePaperImage(file);
+        if (draft.images !== images) break;
+        images.push(source);
+        if (save()) added++;
+        else {
+          images.pop();
+          issue = 'O navegador não tem espaço para salvar esta imagem.';
+          break;
+        }
+      } catch (error) {
+        issue = error instanceof DOMException ? 'Não foi possível ler a imagem.' : error.message;
+      }
+    }
+    if (activeDraft() === draft) {
+      renderPaperImages();
+      showWordCount();
+      followTyping();
+    }
+    imageStatus.textContent = issue || (added ? 'Imagem adicionada à folha.' : '');
+  } finally {
+    addImageButton.disabled = false;
+    imageFiles.value = '';
+  }
+}
+
+addImageButton.addEventListener('click', () => imageFiles.click());
+imageFiles.addEventListener('change', () => addPaperImages([...imageFiles.files]));
+paperWindow.addEventListener('dragover', event => {
+  if (!event.dataTransfer.types.includes('Files')) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'copy';
+  paperWindow.classList.add('file-over');
+});
+paperWindow.addEventListener('dragleave', event => {
+  if (!paperWindow.contains(event.relatedTarget)) paperWindow.classList.remove('file-over');
+});
+paperWindow.addEventListener('drop', event => {
+  paperWindow.classList.remove('file-over');
+  if (!event.dataTransfer.files.length) return;
+  event.preventDefault();
+  addPaperImages([...event.dataTransfer.files]);
 });
 
 document.querySelector('#drafts-button').addEventListener('click', () => {
@@ -584,23 +686,25 @@ clearDialog.querySelector('form').addEventListener('submit', event => {
   event.preventDefault();
   clearDialog.close();
   activeDraft().body = '';
+  activeDraft().images = [];
+  imageStatus.textContent = '';
   showDraft();
   save();
   writing.focus();
 });
 
-document.querySelector('#download-button').addEventListener('click', () => {
+downloadButton.addEventListener('click', async () => {
   const draft = activeDraft();
-  const filename = draft.title.trim().replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-').replace(/[. ]+$/, '');
-  const url = URL.createObjectURL(new Blob([draft.body], { type: 'text/plain;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = (filename || 'caderno') + '.txt';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadButton.disabled = true;
+  try {
+    await downloadLetterPdf({ title: draft.title.trim(), message: draft.body, images: [...(draft.images ?? [])] });
+  } catch {
+    saved.textContent = 'Não foi possível baixar o PDF.';
+  } finally {
+    downloadButton.disabled = false;
+  }
 });
 
-soundButton.setAttribute('aria-pressed', state.sound);
 volumeControl.value = state.volume;
 updateVolume();
 lightControl.value = state.light;

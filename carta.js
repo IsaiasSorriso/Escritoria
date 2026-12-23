@@ -10,8 +10,12 @@ const envelope = document.querySelector('#open-envelope');
 const envelopeScene = document.querySelector('#envelope-scene');
 const letterTrack = document.querySelector('#letter-track');
 const openedLetter = document.querySelector('#opened-letter');
+const receivedActions = document.querySelector('#received-letter-actions');
+const downloadLetter = document.querySelector('#download-letter');
+const downloadStatus = document.querySelector('#letter-download-status');
 const maxMessageLength = message.maxLength;
 const maxPayloadLength = 8000;
+let receivedLetter;
 
 function encodeLetter(letter) {
   const bytes = new TextEncoder().encode(JSON.stringify(letter));
@@ -41,6 +45,7 @@ function refreshComposer() {
 }
 
 function openReceivedLetter(letter) {
+  receivedLetter = letter;
   composer.hidden = true;
   document.querySelector('#delivery').hidden = false;
   document.querySelector('#delivery-title').textContent = letter.recipient
@@ -58,14 +63,27 @@ envelope.addEventListener('click', () => {
   envelope.disabled = true;
   document.querySelector('#envelope-action').hidden = true;
   openedLetter.hidden = false;
-  document.querySelector('#write-letter').hidden = false;
   const reveal = () => {
     envelopeScene.classList.add('is-revealed');
+    receivedActions.hidden = false;
     openedLetter.focus({ preventScroll: true });
     openedLetter.scrollIntoView({ block: 'nearest' });
   };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) reveal();
   else letterTrack.onanimationend = reveal;
+});
+
+downloadLetter.addEventListener('click', async () => {
+  if (!receivedLetter) return;
+  downloadLetter.disabled = true;
+  downloadStatus.textContent = '';
+  try {
+    await downloadLetterPdf(receivedLetter);
+  } catch {
+    downloadStatus.textContent = 'Não foi possível baixar o PDF.';
+  } finally {
+    downloadLetter.disabled = false;
+  }
 });
 
 form.addEventListener('input', refreshComposer);
@@ -118,6 +136,7 @@ document.querySelector('#copy-letter').addEventListener('click', async () => {
 function showLetterPage() {
   const payload = new URLSearchParams(location.hash.slice(1)).get('carta');
   composer.hidden = payload !== null;
+  receivedLetter = undefined;
   document.querySelector('#delivery').hidden = true;
   document.querySelector('#invalid-letter').hidden = true;
   if (payload !== null) {
@@ -125,7 +144,8 @@ function showLetterPage() {
     envelope.setAttribute('aria-expanded', 'false');
     envelope.disabled = false;
     document.querySelector('#envelope-action').hidden = false;
-    document.querySelector('#write-letter').hidden = true;
+    receivedActions.hidden = true;
+    downloadStatus.textContent = '';
     openedLetter.hidden = true;
     letterTrack.onanimationend = null;
     const letter = decodeLetter(payload);

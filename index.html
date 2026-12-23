@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#11110e">
   <title>Escritoria — Máquina de escrever</title>
   <link rel="stylesheet" href="./style.css">
+  <script src="./letter-pdf.js" defer></script>
+  <script src="./paper-images.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -13,17 +15,22 @@
     <div class="brand"><span class="seal" aria-hidden="true">E</span> Escritoria</div>
     <nav aria-label="Opções de escrita">
       <button type="button" id="drafts-button">Cadernos</button>
-      <button type="button" id="sound-button" aria-pressed="true">Som <span aria-hidden="true">●</span></button>
-      <div class="volume-control">
-        <label for="effects-volume">Volume</label>
-        <input id="effects-volume" type="range" min="0" max="100" value="75">
-        <span id="volume-value" aria-hidden="true">75%</span>
-      </div>
+      <details class="sound-menu">
+        <summary id="sound-button">Som <span aria-hidden="true">●</span></summary>
+        <div class="sound-panel">
+          <div class="volume-control">
+            <label for="effects-volume">Volume</label>
+            <input id="effects-volume" type="range" min="0" max="100" value="75">
+            <span id="volume-value" aria-hidden="true">75%</span>
+          </div>
+          <button type="button" id="mute-button" aria-pressed="true">Efeitos sonoros</button>
+        </div>
+      </details>
       <button type="button" id="appearance-button" aria-haspopup="dialog">Aparência</button>
       <button type="button" id="paper-button" aria-pressed="false" aria-controls="feed">Subir papel</button>
       <button type="button" id="focus-button" aria-pressed="false">Foco</button>
       <button type="button" id="clear-button" disabled>Apagar tudo</button>
-      <button type="button" id="download-button" class="primary">Baixar <span aria-hidden="true">↓</span></button>
+      <button type="button" id="download-button" class="primary">Baixar PDF <span aria-hidden="true">↓</span></button>
       <a class="toolbar-link" href="./carta.html">Enviar carta</a>
     </nav>
   </header>
@@ -38,6 +45,7 @@
         <div class="paper-reveal">
           <div class="feed" id="feed">
             <div class="paper">
+              <div id="paper-images" class="paper-images" hidden></div>
               <textarea id="writing" rows="1" aria-label="Texto do caderno" placeholder="Comece a escrever…" spellcheck="false"></textarea>
             </div>
           </div>
@@ -58,6 +66,9 @@
     <footer class="footer">
       <span id="count">0 palavras</span>
       <span id="return-hint" role="status"></span>
+      <button type="button" id="add-image">Adicionar imagem</button>
+      <input id="image-files" type="file" accept="image/*" multiple hidden>
+      <span id="image-status" role="status"></span>
       <span class="shortcut"><kbd>Esc</kbd> sai do modo foco</span>
     </footer>
   </main>
@@ -100,8 +111,8 @@
     <button type="button" id="new-button" class="primary">Novo caderno</button>
   </dialog>
   <dialog id="clear-dialog" aria-labelledby="clear-title" aria-describedby="clear-description">
-    <h1 id="clear-title">Apagar todo o texto?</h1>
-    <p id="clear-description">Isso limpa o texto do caderno aberto.</p>
+    <h1 id="clear-title">Limpar a folha?</h1>
+    <p id="clear-description">Isso apaga o texto e as imagens do caderno aberto.</p>
     <form method="dialog" class="dialog-actions">
       <button type="submit" value="cancel" autofocus>Cancelar</button>
       <button type="submit" value="clear" class="primary">Apagar tudo</button>
