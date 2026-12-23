@@ -7,6 +7,8 @@ const share = document.querySelector('#share-letter');
 const linkField = document.querySelector('#letter-url');
 const copyStatus = document.querySelector('#copy-status');
 const envelope = document.querySelector('#open-envelope');
+const envelopeScene = document.querySelector('#envelope-scene');
+const letterTrack = document.querySelector('#letter-track');
 const openedLetter = document.querySelector('#opened-letter');
 const maxMessageLength = message.maxLength;
 const maxPayloadLength = 8000;
@@ -51,18 +53,19 @@ function openReceivedLetter(letter) {
 }
 
 envelope.addEventListener('click', () => {
-  envelope.classList.add('is-open');
+  envelopeScene.classList.add('is-open');
   envelope.setAttribute('aria-expanded', 'true');
   envelope.disabled = true;
   document.querySelector('#envelope-action').hidden = true;
   openedLetter.hidden = false;
   document.querySelector('#write-letter').hidden = false;
   const reveal = () => {
+    envelopeScene.classList.add('is-revealed');
     openedLetter.focus({ preventScroll: true });
     openedLetter.scrollIntoView({ block: 'nearest' });
   };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) reveal();
-  else openedLetter.onanimationend = reveal;
+  else letterTrack.onanimationend = reveal;
 });
 
 form.addEventListener('input', refreshComposer);
@@ -118,13 +121,13 @@ function showLetterPage() {
   document.querySelector('#delivery').hidden = true;
   document.querySelector('#invalid-letter').hidden = true;
   if (payload !== null) {
-    envelope.classList.remove('is-open');
+    envelopeScene.classList.remove('is-open', 'is-revealed');
     envelope.setAttribute('aria-expanded', 'false');
     envelope.disabled = false;
     document.querySelector('#envelope-action').hidden = false;
     document.querySelector('#write-letter').hidden = true;
     openedLetter.hidden = true;
-    openedLetter.onanimationend = null;
+    letterTrack.onanimationend = null;
     const letter = decodeLetter(payload);
     if (letter) openReceivedLetter(letter);
     else document.querySelector('#invalid-letter').hidden = false;

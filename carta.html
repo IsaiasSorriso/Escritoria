@@ -52,21 +52,26 @@
         <h1 id="delivery-title">Uma carta para você</h1>
         <p id="delivery-from"></p>
       </div>
-      <button type="button" id="open-envelope" class="envelope-button" aria-expanded="false" aria-controls="opened-letter">
-        <span class="envelope" aria-hidden="true">
-          <span class="envelope-back"></span>
-          <span class="envelope-insert"><span>E</span></span>
-          <span class="envelope-pocket"></span>
-          <span class="envelope-flap"></span>
-          <span class="wax-seal">E</span>
-        </span>
-        <span id="envelope-action">Toque para romper o selo</span>
-      </button>
-      <article class="opened-letter" id="opened-letter" tabindex="-1" aria-label="Carta aberta" hidden>
-        <header id="letter-recipient"></header>
-        <p id="opened-message"></p>
-        <footer id="letter-sender"></footer>
-      </article>
+      <div class="envelope-scene" id="envelope-scene">
+        <div class="letter-track" id="letter-track">
+          <div class="letter-track-inner">
+            <article class="opened-letter" id="opened-letter" tabindex="-1" aria-label="Carta aberta" hidden>
+              <header id="letter-recipient"></header>
+              <p id="opened-message"></p>
+              <footer id="letter-sender"></footer>
+            </article>
+          </div>
+        </div>
+        <button type="button" id="open-envelope" class="envelope-button" aria-expanded="false" aria-controls="opened-letter">
+          <span class="envelope" aria-hidden="true">
+            <span class="envelope-back"></span>
+            <span class="envelope-pocket"></span>
+            <span class="envelope-flap"></span>
+            <span class="wax-seal">E</span>
+          </span>
+          <span id="envelope-action">Toque para romper o selo</span>
+        </button>
+      </div>
       <a id="write-letter" class="write-letter" href="./carta.html?escrever" hidden>Escrever uma carta</a>
     </section>
     <section id="invalid-letter" class="letter-heading" hidden>

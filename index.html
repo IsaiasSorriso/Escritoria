@@ -19,7 +19,7 @@
         <input id="effects-volume" type="range" min="0" max="100" value="75">
         <span id="volume-value" aria-hidden="true">75%</span>
       </div>
-      <button type="button" id="appearance-button" aria-haspopup="dialog">Luz e fundo</button>
+      <button type="button" id="appearance-button" aria-haspopup="dialog">Aparência</button>
       <button type="button" id="paper-button" aria-pressed="false" aria-controls="feed">Subir papel</button>
       <button type="button" id="focus-button" aria-pressed="false">Foco</button>
       <button type="button" id="clear-button" disabled>Apagar tudo</button>
@@ -63,8 +63,13 @@
   </main>
   <dialog id="appearance" aria-labelledby="appearance-title">
     <div class="dialog-heading">
-      <h1 id="appearance-title">Luz e fundo</h1>
+      <h1 id="appearance-title">Aparência</h1>
       <form method="dialog"><button aria-label="Fechar configurações">✕</button></form>
+    </div>
+    <div class="appearance-field">
+      <label for="writing-size">Tamanho da letra</label>
+      <input id="writing-size" type="range" min="14" max="32" value="20">
+      <output for="writing-size" id="writing-size-value">20 px</output>
     </div>
     <div class="appearance-field">
       <label for="light-level">Intensidade da luz</label>

@@ -84,7 +84,7 @@ body[data-scene="custom"] {
 }
 .document-bar, .footer {
   margin: 0 auto;
-  max-width: 666px;
+  max-width: 930px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -118,7 +118,7 @@ body[data-scene="custom"] {
   --paper-inset: 31px;
   --strike-time: 95ms;
   --paper-time: 480ms;
-  max-width: 714px;
+  max-width: 1000px;
   margin: auto;
   position: relative;
   transition: --strike-x var(--strike-time) cubic-bezier(.18,.8,.35,1),
@@ -129,7 +129,7 @@ body[data-scene="custom"] {
 .paper-window {
   position: relative;
   margin-inline: var(--paper-inset);
-  height: clamp(240px, 60dvh, 640px);
+  height: clamp(280px, 69dvh, 820px);
 }
 .paper-reveal {
   position: absolute;
@@ -210,7 +210,7 @@ body[data-scene="custom"] {
 textarea, .caret-mirror {
   line-height: 1.8;
   font-family: "Courier Prime", "Courier New", monospace;
-  font-size: clamp(16px, 2.5vw, 20px);
+  font-size: var(--writing-size, 20px);
   white-space: pre-wrap;
   overflow-wrap: break-word;
   word-break: break-all;
@@ -343,6 +343,7 @@ h1 { margin: 0; font: 26px Georgia, serif; }
 #draft-list button { width: 100%; text-align: left; overflow-wrap: anywhere; }
 #draft-list button[aria-current="true"] { border-color: var(--accent); }
 @media (max-width: 540px) {
+  .paper-window { height: clamp(255px, 58dvh, 560px); }
   .toolbar { align-items: flex-start; flex-direction: column; }
   .desk { min-height: calc(100dvh - 110px); padding-top: 20px; }
   .machine { --paper-inset: 17px; }

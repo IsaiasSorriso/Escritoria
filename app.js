@@ -23,6 +23,8 @@ const volumeValue = document.querySelector('#volume-value');
 const appearance = document.querySelector('#appearance');
 const lightControl = document.querySelector('#light-level');
 const lightValue = document.querySelector('#light-value');
+const sizeControl = document.querySelector('#writing-size');
+const sizeValue = document.querySelector('#writing-size-value');
 const sceneControl = document.querySelector('#scene');
 const backgroundColor = document.querySelector('#background-color');
 const customBackground = document.querySelector('#custom-background');
@@ -55,6 +57,7 @@ function loadState() {
 const state = loadState();
 if (!Number.isInteger(state.volume) || state.volume < 0 || state.volume > 100) state.volume = 75;
 if (!Number.isInteger(state.light) || state.light < 0 || state.light > 100) state.light = 70;
+if (!Number.isInteger(state.fontSize) || state.fontSize < 14 || state.fontSize > 32) state.fontSize = 20;
 if (![...sceneControl.options].some(option => option.value === state.scene)) state.scene = 'classic';
 if (!/^#[\da-f]{6}$/i.test(state.backgroundColor)) state.backgroundColor = '#322932';
 let audio;
@@ -409,7 +412,22 @@ function updateAppearance() {
   customBackground.hidden = state.scene !== 'custom';
 }
 
+function updateWritingSize() {
+  const size = state.fontSize + 'px';
+  document.body.style.setProperty('--writing-size', size);
+  sizeValue.textContent = state.fontSize + ' px';
+}
+
 document.querySelector('#appearance-button').addEventListener('click', () => appearance.showModal());
+sizeControl.addEventListener('input', () => {
+  state.fontSize = sizeControl.valueAsNumber;
+  updateWritingSize();
+  sizePaper();
+  if (pendingReturn) positionWaitingLight();
+  else positionStrikeHead();
+  followTyping();
+  save();
+});
 for (const [control, setting, eventName] of [
   [lightControl, 'light', 'input'],
   [sceneControl, 'scene', 'change'],
@@ -589,5 +607,7 @@ lightControl.value = state.light;
 sceneControl.value = state.scene;
 backgroundColor.value = state.backgroundColor;
 updateAppearance();
+sizeControl.value = state.fontSize;
+updateWritingSize();
 showDraft();
 save();
