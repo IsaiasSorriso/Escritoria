@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11110e">
+  <title>Escritoria — Máquina de escrever</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="brand"><span class="seal" aria-hidden="true">E</span> Escritoria</div>
+    <nav aria-label="Opções de escrita">
+      <button type="button" id="drafts-button">Cadernos</button>
+      <button type="button" id="sound-button" aria-pressed="true">Som <span aria-hidden="true">●</span></button>
+      <div class="volume-control">
+        <label for="effects-volume">Volume</label>
+        <input id="effects-volume" type="range" min="0" max="100" value="75">
+        <span id="volume-value" aria-hidden="true">75%</span>
+      </div>
+      <button type="button" id="paper-button" aria-pressed="false" aria-controls="feed">Subir papel</button>
+      <button type="button" id="focus-button" aria-pressed="false">Foco</button>
+      <button type="button" id="clear-button" disabled>Apagar tudo</button>
+      <button type="button" id="download-button" class="primary">Baixar <span aria-hidden="true">↓</span></button>
+    </nav>
+  </header>
+  <main class="desk">
+    <div class="document-bar">
+      <label for="title">Título</label>
+      <input id="title" maxlength="100" placeholder="Sem título" autocomplete="off">
+      <span id="saved" role="status"></span>
+    </div>
+    <div class="machine">
+      <div class="paper-window">
+        <div class="paper-reveal">
+          <div class="feed" id="feed">
+            <div class="paper">
+              <textarea id="writing" rows="1" aria-label="Texto do caderno" placeholder="Comece a escrever…" spellcheck="false"></textarea>
+            </div>
+          </div>
+          <div class="paper-light" aria-hidden="true"></div>
+          <div id="paper-grip" class="paper-grip" role="slider" tabindex="0"
+            aria-label="Altura do papel" aria-orientation="vertical"
+            aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Arraste para subir ou descer o papel"></div>
+        </div>
+      </div>
+      <div class="carriage">
+        <span class="knob" aria-hidden="true"></span><span class="roller" aria-hidden="true"></span><span class="knob" aria-hidden="true"></span>
+        <div id="lamp" class="strike-head" role="slider" tabindex="0"
+          aria-label="Posição da luz" aria-valuemin="0" aria-valuemax="100"
+          aria-valuenow="0" title="Arraste a luz pelo trilho"><span aria-hidden="true"></span></div>
+      </div>
+      <div class="machine-base" aria-hidden="true"><span></span></div>
+    </div>
+    <footer class="footer">
+      <span id="count">0 palavras</span>
+      <span id="return-hint" role="status"></span>
+      <span class="shortcut"><kbd>Esc</kbd> sai do modo foco</span>
+    </footer>
+  </main>
+  <dialog id="drafts">
+    <div class="dialog-heading">
+      <h1>Cadernos</h1>
+      <form method="dialog"><button type="submit" aria-label="Fechar cadernos">✕</button></form>
+    </div>
+    <ul id="draft-list"></ul>
+    <button type="button" id="new-button" class="primary">Novo caderno</button>
+  </dialog>
+  <dialog id="clear-dialog" aria-labelledby="clear-title" aria-describedby="clear-description">
+    <h1 id="clear-title">Apagar todo o texto?</h1>
+    <p id="clear-description">Isso limpa o texto do caderno aberto.</p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="cancel" autofocus>Cancelar</button>
+      <button type="submit" value="clear" class="primary">Apagar tudo</button>
+    </form>
+  </dialog>
+</body>
+</html>
