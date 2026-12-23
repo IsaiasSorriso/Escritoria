@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Cartas da Escritoria</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./carta.css">
+  <script src="./carta.js" defer></script>
+</head>
+<body class="letters">
+  <header class="letters-header">
+    <a class="letters-brand" href="./index.html"><span aria-hidden="true">E</span> Escritoria</a>
+    <a href="./index.html">Voltar à máquina</a>
+  </header>
+  <main class="letters-main">
+    <section id="composer">
+      <div class="letter-heading">
+        <h1>Escreva uma carta</h1>
+        <p>Compartilhe sua mensagem em um envelope que se abre ao toque.</p>
+      </div>
+      <form id="letter-form" class="letter-form">
+        <div class="letter-address">
+          <label>Para <input name="recipient" maxlength="60" autocomplete="off" placeholder="Nome da pessoa"></label>
+          <label>De <input name="sender" maxlength="60" autocomplete="off" placeholder="Seu nome"></label>
+        </div>
+        <label for="letter-message">Mensagem</label>
+        <textarea id="letter-message" name="message" rows="8" maxlength="1600" required
+          placeholder="Escreva sua carta aqui…"></textarea>
+        <div class="letter-form-footer">
+          <span id="letter-count" aria-hidden="true">0 / 1600</span>
+          <button type="submit" class="primary">Gerar link da carta</button>
+        </div>
+        <p id="form-status" role="status" hidden></p>
+      </form>
+      <section id="share-letter" class="letter-share" aria-labelledby="share-title" hidden>
+        <h2 id="share-title">Sua carta está pronta</h2>
+        <p>Quem tiver o link pode ler a carta.</p>
+        <label for="letter-url">Link da carta</label>
+        <input id="letter-url" type="url" readonly>
+        <div class="share-actions">
+          <button id="copy-letter" type="button" class="primary">Copiar link</button>
+          <a id="whatsapp-letter" href="#" target="_blank" rel="noopener noreferrer">Enviar pelo WhatsApp</a>
+          <a id="preview-letter" href="#" target="_blank" rel="noopener noreferrer">Ver prévia</a>
+        </div>
+        <p id="copy-status" role="status"></p>
+      </section>
+    </section>
+    <section id="delivery" aria-labelledby="delivery-title" hidden>
+      <div class="letter-heading">
+        <h1 id="delivery-title">Uma carta para você</h1>
+        <p id="delivery-from"></p>
+      </div>
+      <button type="button" id="open-envelope" class="envelope-button" aria-expanded="false" aria-controls="opened-letter">
+        <span class="envelope" aria-hidden="true">
+          <span class="envelope-back"></span>
+          <span class="envelope-insert"><span>E</span></span>
+          <span class="envelope-pocket"></span>
+          <span class="envelope-flap"></span>
+          <span class="wax-seal">E</span>
+        </span>
+        <span id="envelope-action">Toque para romper o selo</span>
+      </button>
+      <article class="opened-letter" id="opened-letter" tabindex="-1" aria-label="Carta aberta" hidden>
+        <header id="letter-recipient"></header>
+        <p id="opened-message"></p>
+        <footer id="letter-sender"></footer>
+      </article>
+      <a id="write-letter" class="write-letter" href="./carta.html?escrever" hidden>Escrever uma carta</a>
+    </section>
+    <section id="invalid-letter" class="letter-heading" hidden>
+      <h1>Esse envelope não pôde ser aberto</h1>
+      <p>Confira se recebeu o link completo.</p>
+      <a href="./carta.html?escrever">Escrever uma carta</a>
+    </section>
+  </main>
+</body>
+</html>

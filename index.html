@@ -19,10 +19,12 @@
         <input id="effects-volume" type="range" min="0" max="100" value="75">
         <span id="volume-value" aria-hidden="true">75%</span>
       </div>
+      <button type="button" id="appearance-button" aria-haspopup="dialog">Luz e fundo</button>
       <button type="button" id="paper-button" aria-pressed="false" aria-controls="feed">Subir papel</button>
       <button type="button" id="focus-button" aria-pressed="false">Foco</button>
       <button type="button" id="clear-button" disabled>Apagar tudo</button>
       <button type="button" id="download-button" class="primary">Baixar <span aria-hidden="true">↓</span></button>
+      <a class="toolbar-link" href="./carta.html">Enviar carta</a>
     </nav>
   </header>
   <main class="desk">
@@ -59,6 +61,31 @@
       <span class="shortcut"><kbd>Esc</kbd> sai do modo foco</span>
     </footer>
   </main>
+  <dialog id="appearance" aria-labelledby="appearance-title">
+    <div class="dialog-heading">
+      <h1 id="appearance-title">Luz e fundo</h1>
+      <form method="dialog"><button aria-label="Fechar configurações">✕</button></form>
+    </div>
+    <div class="appearance-field">
+      <label for="light-level">Intensidade da luz</label>
+      <input id="light-level" type="range" min="0" max="100" value="70">
+      <output for="light-level" id="light-value">70%</output>
+    </div>
+    <div class="appearance-field">
+      <label for="scene">Cenário</label>
+      <select id="scene">
+        <option value="classic">Escritório clássico</option>
+        <option value="night">Noite azul</option>
+        <option value="forest">Floresta</option>
+        <option value="candle">À luz de velas</option>
+        <option value="custom">Cor personalizada</option>
+      </select>
+    </div>
+    <div class="appearance-field" id="custom-background" hidden>
+      <label for="background-color">Cor do fundo</label>
+      <input id="background-color" type="color" value="#322932">
+    </div>
+  </dialog>
   <dialog id="drafts">
     <div class="dialog-heading">
       <h1>Cadernos</h1>

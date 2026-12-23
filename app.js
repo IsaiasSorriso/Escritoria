@@ -20,6 +20,12 @@ const draftList = document.querySelector('#draft-list');
 const soundButton = document.querySelector('#sound-button');
 const volumeControl = document.querySelector('#effects-volume');
 const volumeValue = document.querySelector('#volume-value');
+const appearance = document.querySelector('#appearance');
+const lightControl = document.querySelector('#light-level');
+const lightValue = document.querySelector('#light-value');
+const sceneControl = document.querySelector('#scene');
+const backgroundColor = document.querySelector('#background-color');
+const customBackground = document.querySelector('#custom-background');
 const focusButton = document.querySelector('#focus-button');
 const paperButton = document.querySelector('#paper-button');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -48,6 +54,9 @@ function loadState() {
 
 const state = loadState();
 if (!Number.isInteger(state.volume) || state.volume < 0 || state.volume > 100) state.volume = 75;
+if (!Number.isInteger(state.light) || state.light < 0 || state.light > 100) state.light = 70;
+if (![...sceneControl.options].some(option => option.value === state.scene)) state.scene = 'classic';
+if (!/^#[\da-f]{6}$/i.test(state.backgroundColor)) state.backgroundColor = '#322932';
 let audio;
 let effectsGain;
 let keyNoise;
@@ -391,6 +400,28 @@ volumeControl.addEventListener('input', () => {
   save();
 });
 
+function updateAppearance() {
+  lightValue.textContent = state.light + '%';
+  machine.style.setProperty('--light-opacity', Math.min(1, state.light / 70));
+  machine.style.setProperty('--light-brightness', 1 + Math.max(0, state.light - 70) / 50);
+  document.body.dataset.scene = state.scene;
+  document.body.style.setProperty('--custom-scene', state.backgroundColor);
+  customBackground.hidden = state.scene !== 'custom';
+}
+
+document.querySelector('#appearance-button').addEventListener('click', () => appearance.showModal());
+for (const [control, setting, eventName] of [
+  [lightControl, 'light', 'input'],
+  [sceneControl, 'scene', 'change'],
+  [backgroundColor, 'backgroundColor', 'input'],
+]) {
+  control.addEventListener(eventName, () => {
+    state[setting] = control === lightControl ? control.valueAsNumber : control.value;
+    updateAppearance();
+    save();
+  });
+}
+
 paperButton.addEventListener('click', () => setPaperHeight(paperLevel === 100 ? 0 : 100));
 
 function startDrag(event, target) {
@@ -554,5 +585,9 @@ document.querySelector('#download-button').addEventListener('click', () => {
 soundButton.setAttribute('aria-pressed', state.sound);
 volumeControl.value = state.volume;
 updateVolume();
+lightControl.value = state.light;
+sceneControl.value = state.scene;
+backgroundColor.value = state.backgroundColor;
+updateAppearance();
 showDraft();
 save();

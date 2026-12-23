@@ -36,6 +36,16 @@ button:focus-visible, input:focus-visible {
   font-size: 18px;
 }
 nav { display: flex; flex-wrap: wrap; gap: 7px; }
+.toolbar-link {
+  align-content: center;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--accent);
+  font-size: 13px;
+  text-decoration: none;
+}
+.toolbar-link:hover { background: #ffffff12; }
 .volume-control {
   display: flex;
   align-items: center;
@@ -62,7 +72,15 @@ button[aria-pressed="false"] span { color: var(--muted); }
 .desk {
   min-height: calc(100dvh - 76px);
   padding: clamp(22px, 6vh, 74px) 14px 18px;
-  background: radial-gradient(ellipse at 50% 70%, #302118 0%, #1b1813 42%, #11110e 80%);
+  background: radial-gradient(ellipse at 50% 70%, var(--scene-glow, #302118) 0%, var(--scene-mid, #1b1813) 42%, var(--scene-edge, #11110e) 80%);
+}
+body[data-scene="night"] { --scene-glow: #26395a; --scene-mid: #161f34; --scene-edge: #0b101c; }
+body[data-scene="forest"] { --scene-glow: #304433; --scene-mid: #17291e; --scene-edge: #0c1712; }
+body[data-scene="candle"] { --scene-glow: #624128; --scene-mid: #39231b; --scene-edge: #1d1211; }
+body[data-scene="custom"] {
+  --scene-glow: var(--custom-scene);
+  --scene-mid: color-mix(in srgb, var(--custom-scene) 55%, #08090a);
+  --scene-edge: color-mix(in srgb, var(--custom-scene) 24%, #08090a);
 }
 .document-bar, .footer {
   margin: 0 auto;
@@ -173,6 +191,10 @@ button[aria-pressed="false"] span { color: var(--muted); }
   background: radial-gradient(ellipse 100px 79px at var(--beam-x) calc(100% - 8px),
     #fff2c9 0, #ffe2a7d9 16%, #ffc18362 50%, transparent 100%);
   mix-blend-mode: screen;
+}
+.paper-light, .strike-head span {
+  opacity: var(--light-opacity, 1);
+  filter: brightness(var(--light-brightness, 1));
 }
 .paper-light::before {
   content: "";
@@ -290,7 +312,7 @@ textarea:focus { outline: none; }
 .shortcut { display: none; }
 kbd { border: 1px solid var(--border); border-radius: 3px; padding: 1px 4px; }
 body.focus-mode .toolbar > .brand, body.focus-mode nav button:not(#focus-button),
-body.focus-mode .volume-control,
+body.focus-mode .volume-control, body.focus-mode .toolbar-link,
 body.focus-mode .document-bar { visibility: hidden; }
 body.focus-mode .shortcut { display: inline; }
 dialog {
@@ -304,6 +326,17 @@ dialog {
 dialog::backdrop { background: #11150fc9; }
 .dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.appearance-field {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 18px;
+}
+.appearance-field[hidden] { display: none; }
+.appearance-field label { flex: 1; }
+.appearance-field input, .appearance-field select { accent-color: var(--accent); }
+.appearance-field select { max-width: 100%; padding: 6px; }
 h1 { margin: 0; font: 26px Georgia, serif; }
 #draft-list { list-style: none; padding: 0; max-height: 46vh; overflow: auto; }
 #draft-list li + li { margin-top: 8px; }

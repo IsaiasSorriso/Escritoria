@@ -1,0 +1,146 @@
+const composer = document.querySelector('#composer');
+const form = document.querySelector('#letter-form');
+const message = document.querySelector('#letter-message');
+const count = document.querySelector('#letter-count');
+const formStatus = document.querySelector('#form-status');
+const share = document.querySelector('#share-letter');
+const linkField = document.querySelector('#letter-url');
+const copyStatus = document.querySelector('#copy-status');
+const envelope = document.querySelector('#open-envelope');
+const openedLetter = document.querySelector('#opened-letter');
+const maxMessageLength = message.maxLength;
+const maxPayloadLength = 8000;
+
+function encodeLetter(letter) {
+  const bytes = new TextEncoder().encode(JSON.stringify(letter));
+  return btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+}
+
+function decodeLetter(payload) {
+  if (payload.length > maxPayloadLength || !/^[a-z\d_-]+$/i.test(payload)) return;
+  try {
+    const binary = atob(payload.replaceAll('-', '+').replaceAll('_', '/'));
+    const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+    const letter = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    if (typeof letter?.message !== 'string' || !letter.message.trim() || letter.message.length > maxMessageLength ||
+      typeof letter.recipient !== 'string' || letter.recipient.length > 60 ||
+      typeof letter.sender !== 'string' || letter.sender.length > 60) return;
+    return letter;
+  } catch {
+    // A truncated or malformed link cannot be opened.
+  }
+}
+
+function refreshComposer() {
+  count.textContent = `${message.value.length} / ${maxMessageLength}`;
+  formStatus.hidden = true;
+  copyStatus.textContent = '';
+  share.hidden = true;
+}
+
+function openReceivedLetter(letter) {
+  composer.hidden = true;
+  document.querySelector('#delivery').hidden = false;
+  document.querySelector('#delivery-title').textContent = letter.recipient
+    ? 'Uma carta para ' + letter.recipient
+    : 'Uma carta para você';
+  document.querySelector('#delivery-from').textContent = letter.sender ? 'De ' + letter.sender : '';
+  document.querySelector('#letter-recipient').textContent = letter.recipient ? 'Para ' + letter.recipient : '';
+  document.querySelector('#opened-message').textContent = letter.message;
+  document.querySelector('#letter-sender').textContent = letter.sender;
+}
+
+envelope.addEventListener('click', () => {
+  envelope.classList.add('is-open');
+  envelope.setAttribute('aria-expanded', 'true');
+  envelope.disabled = true;
+  document.querySelector('#envelope-action').hidden = true;
+  openedLetter.hidden = false;
+  document.querySelector('#write-letter').hidden = false;
+  const reveal = () => {
+    openedLetter.focus({ preventScroll: true });
+    openedLetter.scrollIntoView({ block: 'nearest' });
+  };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) reveal();
+  else openedLetter.onanimationend = reveal;
+});
+
+form.addEventListener('input', refreshComposer);
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const fields = new FormData(form);
+  const letter = {
+    recipient: fields.get('recipient').trim(),
+    sender: fields.get('sender').trim(),
+    message: fields.get('message').trim(),
+  };
+  if (!letter.message) {
+    formStatus.textContent = 'Escreva uma mensagem para gerar o link.';
+    formStatus.hidden = false;
+    message.focus();
+    return;
+  }
+  const encoded = encodeLetter(letter);
+  if (encoded.length > maxPayloadLength) {
+    formStatus.textContent = 'A carta ficou grande demais para o link. Encurte a mensagem.';
+    formStatus.hidden = false;
+    message.focus();
+    return;
+  }
+  const url = location.protocol === 'file:'
+    ? new URL('https://isaiassorriso.github.io/Escritoria/carta.html')
+    : new URL(location.pathname, location.origin);
+  url.hash = 'carta=' + encoded;
+  linkField.value = url.href;
+  document.querySelector('#preview-letter').href = url.href;
+  const invitation = 'Escrevi uma carta para você na Escritoria. Abra o envelope 💌\n' + url.href;
+  const whatsapp = new URL('https://wa.me/');
+  whatsapp.searchParams.set('text', invitation);
+  document.querySelector('#whatsapp-letter').href = whatsapp.href;
+  share.hidden = false;
+  linkField.focus({ preventScroll: true });
+});
+
+document.querySelector('#copy-letter').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(linkField.value);
+    copyStatus.textContent = 'Link copiado.';
+  } catch {
+    linkField.focus();
+    linkField.select();
+    copyStatus.textContent = 'O link está selecionado para copiar.';
+  }
+});
+
+function showLetterPage() {
+  const payload = new URLSearchParams(location.hash.slice(1)).get('carta');
+  composer.hidden = payload !== null;
+  document.querySelector('#delivery').hidden = true;
+  document.querySelector('#invalid-letter').hidden = true;
+  if (payload !== null) {
+    envelope.classList.remove('is-open');
+    envelope.setAttribute('aria-expanded', 'false');
+    envelope.disabled = false;
+    document.querySelector('#envelope-action').hidden = false;
+    document.querySelector('#write-letter').hidden = true;
+    openedLetter.hidden = true;
+    openedLetter.onanimationend = null;
+    const letter = decodeLetter(payload);
+    if (letter) openReceivedLetter(letter);
+    else document.querySelector('#invalid-letter').hidden = false;
+  }
+}
+
+if (!location.hash) {
+  try {
+    const saved = JSON.parse(localStorage.getItem('escritoria.cadernos.v1'));
+    const draft = saved?.items.find(item => item.id === saved.active);
+    if (typeof draft?.body === 'string' && draft.body.length <= maxMessageLength) message.value = draft.body;
+  } catch {
+    // The composer is also usable without access to saved notebooks.
+  }
+  refreshComposer();
+}
+
+window.addEventListener('hashchange', showLetterPage);
+showLetterPage();
