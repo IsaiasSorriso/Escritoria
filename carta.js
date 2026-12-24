@@ -89,7 +89,7 @@ downloadLetter.addEventListener('click', async () => {
   try {
     await downloadLetterPdf(receivedLetter);
   } catch {
-    downloadStatus.textContent = 'Não foi possível baixar o PDF.';
+    downloadStatus.textContent = 'Não foi possível baixar a carta.';
   } finally {
     downloadLetter.disabled = false;
   }

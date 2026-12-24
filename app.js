@@ -699,7 +699,7 @@ downloadButton.addEventListener('click', async () => {
   try {
     await downloadLetterPdf({ title: draft.title.trim(), message: draft.body, images: [...(draft.images ?? [])] });
   } catch {
-    saved.textContent = 'Não foi possível baixar o PDF.';
+    saved.textContent = 'Não foi possível baixar a carta.';
   } finally {
     downloadButton.disabled = false;
   }
