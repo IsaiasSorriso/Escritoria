@@ -13,7 +13,12 @@
 <body class="letters">
   <header class="letters-header">
     <a class="letters-brand" href="./index.html"><span aria-hidden="true">E</span> Escritoria</a>
-    <a href="./index.html">Voltar à máquina</a>
+    <a id="back-to-writing" href="./index.html">Voltar à máquina</a>
+    <div id="received-letter-actions" class="received-letter-actions" hidden>
+      <a href="./carta.html?escrever">Escrever uma carta</a>
+      <button id="download-letter" type="button" class="primary">Baixar PDF</button>
+      <span id="letter-download-status" role="status"></span>
+    </div>
   </header>
   <main class="letters-main">
     <section id="composer">
@@ -72,11 +77,6 @@
           </span>
           <span id="envelope-action">Toque para romper o selo</span>
         </button>
-      </div>
-      <div id="received-letter-actions" class="received-letter-actions" hidden>
-        <button id="download-letter" type="button" class="primary">Baixar PDF</button>
-        <a href="./carta.html?escrever">Escrever uma carta</a>
-        <span id="letter-download-status" role="status"></span>
       </div>
     </section>
     <section id="invalid-letter" class="letter-heading" hidden>

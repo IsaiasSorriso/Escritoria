@@ -11,6 +11,7 @@ const envelopeScene = document.querySelector('#envelope-scene');
 const letterTrack = document.querySelector('#letter-track');
 const openedLetter = document.querySelector('#opened-letter');
 const receivedActions = document.querySelector('#received-letter-actions');
+const backToWriting = document.querySelector('#back-to-writing');
 const downloadLetter = document.querySelector('#download-letter');
 const downloadStatus = document.querySelector('#letter-download-status');
 const maxMessageLength = message.maxLength;
@@ -66,11 +67,19 @@ envelope.addEventListener('click', () => {
   const reveal = () => {
     envelopeScene.classList.add('is-revealed');
     receivedActions.hidden = false;
+    backToWriting.hidden = true;
+    document.body.classList.add('letter-open');
     openedLetter.focus({ preventScroll: true });
     openedLetter.scrollIntoView({ block: 'nearest' });
   };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) reveal();
-  else letterTrack.onanimationend = reveal;
+  else {
+    letterTrack.onanimationend = event => {
+      if (event.target !== letterTrack) return;
+      letterTrack.onanimationend = null;
+      reveal();
+    };
+  }
 });
 
 downloadLetter.addEventListener('click', async () => {
@@ -137,6 +146,9 @@ function showLetterPage() {
   const payload = new URLSearchParams(location.hash.slice(1)).get('carta');
   composer.hidden = payload !== null;
   receivedLetter = undefined;
+  receivedActions.hidden = true;
+  backToWriting.hidden = false;
+  document.body.classList.remove('letter-open');
   document.querySelector('#delivery').hidden = true;
   document.querySelector('#invalid-letter').hidden = true;
   if (payload !== null) {
@@ -144,7 +156,6 @@ function showLetterPage() {
     envelope.setAttribute('aria-expanded', 'false');
     envelope.disabled = false;
     document.querySelector('#envelope-action').hidden = false;
-    receivedActions.hidden = true;
     downloadStatus.textContent = '';
     openedLetter.hidden = true;
     letterTrack.onanimationend = null;
