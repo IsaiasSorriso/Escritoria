@@ -93,7 +93,7 @@ function setPaperHeight(level) {
   machine.classList.toggle('paper-raised', raised);
   paperGrip.setAttribute('aria-valuenow', Math.round(paperLevel));
   paperButton.setAttribute('aria-pressed', raised);
-  paperButton.textContent = raised ? 'Baixar papel' : 'Subir papel';
+  paperButton.querySelector('.dock-label').textContent = raised ? 'Baixar papel' : 'Subir papel';
 }
 
 function activeDraft() {
@@ -552,7 +552,7 @@ paperGrip.addEventListener('keydown', event => sliderKey(event, paperLevel, setP
 function setFocusMode(enabled) {
   document.body.classList.toggle('focus-mode', enabled);
   focusButton.setAttribute('aria-pressed', enabled);
-  focusButton.textContent = enabled ? 'Sair do foco' : 'Foco';
+  focusButton.querySelector('.dock-label').textContent = enabled ? 'Sair do foco' : 'Foco';
   (enabled ? writing : focusButton).focus();
 }
 

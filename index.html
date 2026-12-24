@@ -13,10 +13,19 @@
 <body>
   <header class="toolbar">
     <div class="brand"><span class="seal" aria-hidden="true">E</span> Escritoria</div>
-    <nav aria-label="Opções de escrita">
-      <button type="button" id="drafts-button">Cadernos</button>
-      <details class="sound-menu">
-        <summary id="sound-button">Som <span aria-hidden="true">●</span></summary>
+  </header>
+    <nav class="tool-dock" aria-label="Opções de escrita">
+      <div class="dock-item">
+        <button type="button" id="drafts-button" class="dock-action">
+          <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 0v18m3-13h5m-5 4h5"/></svg>
+          <span class="dock-label">Cadernos</span>
+        </button>
+      </div>
+      <details class="dock-item sound-menu">
+        <summary id="sound-button" class="dock-action">
+          <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
+          <span class="dock-label">Som</span>
+        </summary>
         <div class="sound-panel">
           <div class="volume-control">
             <label for="effects-volume">Volume</label>
@@ -26,14 +35,43 @@
           <button type="button" id="mute-button" aria-pressed="true">Efeitos sonoros</button>
         </div>
       </details>
-      <button type="button" id="appearance-button" aria-haspopup="dialog">Aparência</button>
-      <button type="button" id="paper-button" aria-pressed="false" aria-controls="feed">Subir papel</button>
-      <button type="button" id="focus-button" aria-pressed="false">Foco</button>
-      <button type="button" id="clear-button" disabled>Apagar tudo</button>
-      <button type="button" id="download-button" class="primary">Baixar carta <span aria-hidden="true">↓</span></button>
-      <a class="toolbar-link" href="./carta.html">Enviar carta</a>
+      <div class="dock-item">
+        <button type="button" id="appearance-button" class="dock-action" aria-haspopup="dialog">
+          <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+          <span class="dock-label">Aparência</span>
+        </button>
+      </div>
+      <div class="dock-item">
+        <button type="button" id="paper-button" class="dock-action" aria-pressed="false" aria-controls="feed">
+          <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21V3h14v18H5Zm3-13 4-3 4 3m-4-3v10"/></svg>
+          <span class="dock-label">Subir papel</span>
+        </button>
+      </div>
+      <div class="dock-item focus-tool">
+        <button type="button" id="focus-button" class="dock-action" aria-pressed="false">
+          <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></svg>
+          <span class="dock-label">Foco</span>
+        </button>
+      </div>
+      <div class="dock-item">
+        <button type="button" id="clear-button" class="dock-action" disabled>
+          <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7"/></svg>
+          <span class="dock-label">Apagar tudo</span>
+        </button>
+      </div>
+      <div class="dock-item">
+        <button type="button" id="download-button" class="dock-action primary">
+          <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+          <span class="dock-label">Baixar carta</span>
+        </button>
+      </div>
+      <div class="dock-item">
+        <a class="dock-action" href="./carta.html">
+          <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+          <span class="dock-label">Enviar carta</span>
+        </a>
+      </div>
     </nav>
-  </header>
   <main class="desk">
     <div class="document-bar">
       <label for="title">Título</label>
