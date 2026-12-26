@@ -430,6 +430,11 @@ dialog::backdrop { background: #11150fc9; }
 .appearance-field label { flex: 1; }
 .appearance-field input, .appearance-field select { accent-color: var(--accent); }
 .appearance-field select { max-width: 100%; padding: 6px; }
+.category-form { display: grid; gap: 6px; margin-top: 12px; }
+.category-form > div { display: flex; gap: 8px; }
+.category-form input { flex: 1; min-width: 0; padding: 6px 8px; }
+#category-status { margin: 8px 0; color: var(--accent); font-size: 13px; }
+#category-status:empty { display: none; }
 h1 { margin: 0; font: 26px Georgia, serif; }
 #draft-list { max-height: 46vh; overflow: auto; margin: 12px 0; padding: 2px 4px; }
 #draft-list h2 { margin: 12px 0 6px; color: var(--muted); font-size: 13px; }

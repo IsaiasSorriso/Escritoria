@@ -24,6 +24,9 @@ const drafts = document.querySelector('#drafts');
 const draftList = document.querySelector('#draft-list');
 const draftCategory = document.querySelector('#draft-category');
 const draftCategories = new Map([...draftCategory.options].map(option => [option.value, option.textContent]));
+const categoryForm = document.querySelector('#category-form');
+const categoryName = document.querySelector('#category-name');
+const categoryStatus = document.querySelector('#category-status');
 const soundMenu = document.querySelector('.sound-menu');
 const soundButton = document.querySelector('#mute-button');
 const volumeControl = document.querySelector('#effects-volume');
@@ -48,7 +51,7 @@ caretMirror.append(caretPrefix, caretTail);
 document.body.append(caretMirror);
 
 function blankDraft() {
-  return { id: Date.now().toString(36) + Math.random().toString(36).slice(2), title: '', body: '' };
+  return { id: Date.now().toString(36) + Math.random().toString(36).slice(2), title: '', body: '', category: '', saved: false };
 }
 
 function loadState() {
@@ -63,6 +66,11 @@ function loadState() {
 }
 
 const state = loadState();
+if (!Array.isArray(state.customCategories)) state.customCategories = [];
+for (const name of state.customCategories) addCategoryOption(name);
+for (const draft of state.items) {
+  if (draft.saved === undefined) draft.saved = Boolean(draft.category && draftCategories.has(draft.category));
+}
 if (!Number.isInteger(state.volume) || state.volume < 0 || state.volume > 100) state.volume = 75;
 if (!Number.isInteger(state.light) || state.light < 0 || state.light > 100) state.light = 70;
 if (!Number.isInteger(state.fontSize) || state.fontSize < 14 || state.fontSize > 32) state.fontSize = 20;
@@ -105,12 +113,17 @@ function activeDraft() {
 function save() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(state));
-    saved.textContent = 'Salvo neste navegador';
+    saved.textContent = activeDraft().saved ? 'Salvo neste navegador' : 'Rascunho recuperável';
     return true;
   } catch {
     saved.textContent = 'Falha ao salvar. Baixe seu texto.';
     return false;
   }
+}
+
+function saveDraftChanges(draft = activeDraft()) {
+  draft.saved = false;
+  return save();
 }
 
 function sizePaper() {
@@ -344,7 +357,7 @@ function followTyping() {
 
 title.addEventListener('input', () => {
   activeDraft().title = title.value;
-  save();
+  saveDraftChanges();
 });
 
 writing.addEventListener('beforeinput', event => {
@@ -375,7 +388,7 @@ writing.addEventListener('input', event => {
     playKey(advanceLine);
   }
   if (event.inputType === 'insertText' && !composing && atWritingEnd() && wouldWrap('M')) waitForCarriage();
-  save();
+  saveDraftChanges();
 });
 writing.addEventListener('selectionchange', positionStrikeHead);
 writing.addEventListener('click', positionStrikeHead);
@@ -586,7 +599,7 @@ function renderPaperImages() {
       images.splice(index, 1);
       renderPaperImages();
       showWordCount();
-      save();
+      saveDraftChanges();
       writing.focus({ preventScroll: true });
     });
     figure.append(image, remove);
@@ -612,9 +625,11 @@ async function addPaperImages(files) {
         const source = await preparePaperImage(file);
         if (draft.images !== images) break;
         images.push(source);
-        if (save()) added++;
+        const wasSaved = draft.saved;
+        if (saveDraftChanges(draft)) added++;
         else {
           images.pop();
+          draft.saved = wasSaved;
           issue = 'O navegador não tem espaço para salvar esta imagem.';
           break;
         }
@@ -687,18 +702,76 @@ function renderDraftList() {
   }
 }
 
-draftCategory.addEventListener('change', () => {
-  activeDraft().category = draftCategory.value;
-  save();
+function addCategoryOption(name) {
+  const value = 'custom:' + name;
+  if (!draftCategories.has(value)) {
+    draftCategories.set(value, name);
+    draftCategory.add(new Option(name, value));
+  }
+  return value;
+}
+
+function setDraftCategory(category) {
+  activeDraft().category = category;
+  const stored = saveDraftChanges();
   renderDraftList();
+  return stored;
+}
+
+draftCategory.addEventListener('change', () => {
+  categoryStatus.textContent = setDraftCategory(draftCategory.value) ? '' : 'Não foi possível guardar a categoria.';
 });
 
-document.querySelector('#drafts-button').addEventListener('click', () => {
+categoryForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const name = categoryName.value.trim().normalize('NFC');
+  if (!name) {
+    categoryStatus.textContent = 'Digite um nome para a categoria.';
+    categoryName.focus();
+    return;
+  }
+  if ([...draftCategories.values()].some(label => label.toLocaleLowerCase('pt-BR') === name.toLocaleLowerCase('pt-BR'))) {
+    categoryStatus.textContent = 'Já existe uma categoria com esse nome.';
+    categoryName.focus();
+    return;
+  }
+  state.customCategories.push(name);
+  draftCategory.value = addCategoryOption(name);
+  categoryStatus.textContent = setDraftCategory(draftCategory.value)
+    ? 'Categoria criada e selecionada.'
+    : 'Não foi possível guardar a categoria.';
+  categoryForm.reset();
+});
+
+function openDrafts(message = '') {
   const category = activeDraft().category;
   draftCategory.value = draftCategories.has(category) ? category : '';
+  categoryStatus.textContent = message;
   renderDraftList();
-  drafts.showModal();
-});
+  if (!drafts.open) drafts.showModal();
+  if (message) draftCategory.focus();
+}
+
+function saveNotebook() {
+  const draft = activeDraft();
+  if (!draft.category || !draftCategories.has(draft.category)) {
+    openDrafts('Escolha ou crie uma categoria para salvar o caderno.');
+    return;
+  }
+  const wasSaved = draft.saved;
+  draft.saved = true;
+  if (!save()) {
+    draft.saved = wasSaved;
+    if (drafts.open) categoryStatus.textContent = 'Não foi possível salvar o caderno.';
+    return;
+  }
+  if (drafts.open) drafts.close();
+  writing.focus();
+}
+
+document.querySelector('#drafts-button').addEventListener('click', () => openDrafts());
+document.querySelector('#save-button').addEventListener('click', saveNotebook);
+document.querySelector('#save-notebook').addEventListener('click', saveNotebook);
 
 document.querySelector('#new-button').addEventListener('click', () => {
   const draft = blankDraft();
@@ -719,7 +792,7 @@ clearDialog.querySelector('form').addEventListener('submit', event => {
   activeDraft().images = [];
   imageStatus.textContent = '';
   showDraft();
-  save();
+  saveDraftChanges();
   writing.focus();
 });
 

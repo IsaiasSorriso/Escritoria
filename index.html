@@ -60,6 +60,12 @@
         </button>
       </div>
       <div class="dock-item">
+        <button type="button" id="save-button" class="dock-action">
+          <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h13l4 4v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm3 0v6h10V3M7 21v-7h10v7"/></svg>
+          <span class="dock-label">Salvar caderno</span>
+        </button>
+      </div>
+      <div class="dock-item">
         <button type="button" id="download-button" class="dock-action primary">
           <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
           <span class="dock-label">Baixar carta</span>
@@ -158,8 +164,19 @@
         <option value="outros">Outros</option>
       </select>
     </div>
+    <form id="category-form" class="category-form">
+      <label for="category-name">Nova categoria</label>
+      <div>
+        <input id="category-name" maxlength="40" required autocomplete="off">
+        <button type="submit">Criar</button>
+      </div>
+    </form>
+    <p id="category-status" role="status"></p>
     <div id="draft-list"></div>
-    <button type="button" id="new-button" class="primary">Novo caderno</button>
+    <div class="dialog-actions">
+      <button type="button" id="new-button">Novo caderno</button>
+      <button type="button" id="save-notebook" class="primary">Salvar caderno</button>
+    </div>
   </dialog>
   <dialog id="clear-dialog" aria-labelledby="clear-title" aria-describedby="clear-description">
     <h1 id="clear-title">Limpar a folha?</h1>
