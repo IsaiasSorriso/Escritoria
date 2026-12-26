@@ -22,6 +22,8 @@ const count = document.querySelector('#count');
 const saved = document.querySelector('#saved');
 const drafts = document.querySelector('#drafts');
 const draftList = document.querySelector('#draft-list');
+const draftCategory = document.querySelector('#draft-category');
+const draftCategories = new Map([...draftCategory.options].map(option => [option.value, option.textContent]));
 const soundMenu = document.querySelector('.sound-menu');
 const soundButton = document.querySelector('#mute-button');
 const volumeControl = document.querySelector('#effects-volume');
@@ -650,23 +652,51 @@ paperWindow.addEventListener('drop', event => {
   addPaperImages([...event.dataTransfer.files]);
 });
 
+function draftListItem(draft) {
+  const item = document.createElement('li');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = draft.title.trim() || draft.body.trim().slice(0, 55) || 'Sem título';
+  if (draft.id === state.active) button.setAttribute('aria-current', 'true');
+  button.addEventListener('click', () => {
+    state.active = draft.id;
+    loadPaper();
+    save();
+    drafts.close();
+    writing.focus();
+  });
+  item.append(button);
+  return item;
+}
+
+function renderDraftList() {
+  const groups = new Map();
+  for (const draft of state.items) {
+    const category = draftCategories.has(draft.category) ? draft.category : '';
+    if (!groups.has(category)) groups.set(category, []);
+    groups.get(category).push(draft);
+  }
+  draftList.replaceChildren();
+  for (const [category, label] of draftCategories) {
+    if (!groups.has(category)) continue;
+    const heading = document.createElement('h2');
+    heading.textContent = label;
+    const list = document.createElement('ul');
+    list.append(...groups.get(category).map(draftListItem));
+    draftList.append(heading, list);
+  }
+}
+
+draftCategory.addEventListener('change', () => {
+  activeDraft().category = draftCategory.value;
+  save();
+  renderDraftList();
+});
+
 document.querySelector('#drafts-button').addEventListener('click', () => {
-  draftList.replaceChildren(...state.items.map(draft => {
-    const item = document.createElement('li');
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = draft.title.trim() || draft.body.trim().slice(0, 55) || 'Sem título';
-    if (draft.id === state.active) button.setAttribute('aria-current', 'true');
-    button.addEventListener('click', () => {
-      state.active = draft.id;
-      loadPaper();
-      save();
-      drafts.close();
-      writing.focus();
-    });
-    item.append(button);
-    return item;
-  }));
+  const category = activeDraft().category;
+  draftCategory.value = draftCategories.has(category) ? category : '';
+  renderDraftList();
   drafts.showModal();
 });
 

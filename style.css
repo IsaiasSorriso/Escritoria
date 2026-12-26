@@ -431,7 +431,9 @@ dialog::backdrop { background: #11150fc9; }
 .appearance-field input, .appearance-field select { accent-color: var(--accent); }
 .appearance-field select { max-width: 100%; padding: 6px; }
 h1 { margin: 0; font: 26px Georgia, serif; }
-#draft-list { list-style: none; padding: 0; max-height: 46vh; overflow: auto; }
+#draft-list { max-height: 46vh; overflow: auto; margin: 12px 0; padding: 2px 4px; }
+#draft-list h2 { margin: 12px 0 6px; color: var(--muted); font-size: 13px; }
+#draft-list ul { list-style: none; margin: 0; padding: 0; }
 #draft-list li + li { margin-top: 8px; }
 #draft-list button { width: 100%; text-align: left; overflow-wrap: anywhere; }
 #draft-list button[aria-current="true"] { border-color: var(--accent); }

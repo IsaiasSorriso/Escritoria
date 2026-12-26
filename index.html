@@ -140,12 +140,25 @@
       <input id="background-color" type="color" value="#322932">
     </div>
   </dialog>
-  <dialog id="drafts">
+  <dialog id="drafts" aria-labelledby="drafts-title">
     <div class="dialog-heading">
-      <h1>Cadernos</h1>
+      <h1 id="drafts-title">Cadernos</h1>
       <form method="dialog"><button type="submit" aria-label="Fechar cadernos">✕</button></form>
     </div>
-    <ul id="draft-list"></ul>
+    <div class="appearance-field">
+      <label for="draft-category">Categoria do caderno aberto</label>
+      <select id="draft-category">
+        <option value="">Sem categoria</option>
+        <option value="poesia">Poesia</option>
+        <option value="cartas">Cartas</option>
+        <option value="diario">Diário</option>
+        <option value="livros">Livros</option>
+        <option value="contos">Contos</option>
+        <option value="anotacoes">Anotações</option>
+        <option value="outros">Outros</option>
+      </select>
+    </div>
+    <div id="draft-list"></div>
     <button type="button" id="new-button" class="primary">Novo caderno</button>
   </dialog>
   <dialog id="clear-dialog" aria-labelledby="clear-title" aria-describedby="clear-description">
