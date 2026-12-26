@@ -415,11 +415,15 @@ function playBell() {
   if (context) playChime(context, [[1480, 0.075, 0.42], [2212, 0.045, 0.23], [3527, 0.025, 0.13]]);
 }
 
-function playCarriage() {
+function playReturnDing() {
   if (state.sound && state.volume > 0) {
     returnDing.currentTime = 0;
     void returnDing.play().catch(() => {});
   }
+}
+
+function playCarriage() {
+  playReturnDing();
   const context = audioContext();
   if (!context) return;
   playNoise(context, { frequency: 680, pitch: 0.46, strength: 0.32, duration: 0.1 });
@@ -476,6 +480,7 @@ writing.addEventListener('input', event => {
     const advanceLine = lineBreak || nextLine > previousLine;
     if (advanceLine) advancePaper();
     else animateStrike(false);
+    if (lineBreak) playReturnDing();
     playKey(advanceLine);
   }
   if (event.inputType === 'insertText' && !composing && atWritingEnd() && wouldWrap('M')) waitForCarriage();
