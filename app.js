@@ -18,6 +18,7 @@ const imageActions = document.querySelector('#image-actions');
 const downloadButton = document.querySelector('#download-button');
 const shareDialog = document.querySelector('#share-dialog');
 const shareStatus = document.querySelector('#share-status');
+const sendLetter = document.querySelector('#send-letter');
 const feed = document.querySelector('#feed');
 const machine = document.querySelector('.machine');
 const paper = document.querySelector('.paper');
@@ -542,6 +543,9 @@ function updateAppearance() {
   document.body.dataset.scene = state.scene;
   document.body.style.setProperty('--custom-scene', state.backgroundColor);
   customBackground.hidden = state.scene !== 'custom';
+  const letterParams = new URLSearchParams({ scene: state.scene });
+  if (state.scene === 'custom') letterParams.set('color', state.backgroundColor);
+  sendLetter.href = './carta.html?' + letterParams;
 }
 
 function updateWritingSize() {
@@ -1202,7 +1206,7 @@ document.querySelector('#share-button').addEventListener('click', () => {
   shareDialog.showModal();
 });
 
-document.querySelector('#send-letter').addEventListener('click', () => {
+sendLetter.addEventListener('click', () => {
   try {
     sessionStorage.setItem(letterDraftKey, writing.value);
   } catch {

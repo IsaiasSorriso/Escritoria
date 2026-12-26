@@ -16,6 +16,8 @@ const downloadLetter = document.querySelector('#download-letter');
 const downloadStatus = document.querySelector('#letter-download-status');
 const maxMessageLength = message.maxLength;
 const maxPayloadLength = 8000;
+const letterScenes = new Set(['classic', 'night', 'forest', 'candle', 'prince', 'custom']);
+let letterAppearance;
 let receivedLetter;
 
 function encodeLetter(letter) {
@@ -36,6 +38,27 @@ function decodeLetter(payload) {
   } catch {
     // A truncated or malformed link cannot be opened.
   }
+}
+
+function composerAppearance() {
+  const params = new URLSearchParams(location.search);
+  if (params.has('scene')) return { scene: params.get('scene'), color: params.get('color') };
+  try {
+    const saved = JSON.parse(localStorage.getItem('escritoria.cadernos.v1'));
+    return { scene: saved?.scene, color: saved?.backgroundColor };
+  } catch {
+    return {};
+  }
+}
+
+function applyLetterAppearance(appearance) {
+  const scene = letterScenes.has(appearance?.scene) ? appearance.scene : 'classic';
+  const color = scene === 'custom' && typeof appearance.color === 'string' && /^#[0-9a-f]{6}$/i.test(appearance.color)
+    ? appearance.color
+    : '#322932';
+  document.body.dataset.scene = scene;
+  document.body.style.setProperty('--custom-scene', color);
+  letterAppearance = scene === 'custom' ? { scene, color } : { scene };
 }
 
 function refreshComposer() {
@@ -103,6 +126,7 @@ form.addEventListener('submit', event => {
     recipient: fields.get('recipient').trim(),
     sender: fields.get('sender').trim(),
     message: fields.get('message').trim(),
+    ...(letterAppearance.scene === 'classic' ? {} : { appearance: letterAppearance }),
   };
   if (!letter.message) {
     formStatus.textContent = 'Escreva uma mensagem para gerar o link.';
@@ -160,8 +184,11 @@ function showLetterPage() {
     openedLetter.hidden = true;
     letterTrack.onanimationend = null;
     const letter = decodeLetter(payload);
+    applyLetterAppearance(letter?.appearance);
     if (letter) openReceivedLetter(letter);
     else document.querySelector('#invalid-letter').hidden = false;
+  } else {
+    applyLetterAppearance(composerAppearance());
   }
 }
 
