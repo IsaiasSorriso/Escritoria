@@ -2,6 +2,7 @@ const storageKey = 'escritoria.cadernos.v1';
 const letterDraftKey = 'escritoria.carta.texto';
 const compactPaperFraction = 0.29;
 const maxEffectsGain = 4;
+const returnDingGain = 0.75;
 const title = document.querySelector('#title');
 const writing = document.querySelector('#writing');
 const paperImages = document.querySelector('#paper-images');
@@ -521,7 +522,7 @@ soundButton.addEventListener('click', () => {
 function updateVolume() {
   soundButton.setAttribute('aria-pressed', state.sound);
   volumeValue.textContent = state.volume + '%';
-  returnDing.volume = state.volume / 100;
+  returnDing.volume = returnDingGain * state.volume / 100;
   if (!state.sound || state.volume === 0) returnDing.pause();
   if (effectsGain) {
     effectsGain.gain.value = maxEffectsGain * state.volume / 100;
