@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11110e">
   <title>Escritoria — Máquina de escrever</title>
-  <link rel="stylesheet" href="./style.css?v=imagem-central">
+  <link rel="stylesheet" href="./style.css?v=menu-compartilhar">
   <script src="./letter-pdf.js" defer></script>
   <script src="./paper-images.js?v=recorte-2" defer></script>
-  <script src="./app.js?v=imagem-central" defer></script>
+  <script src="./app.js?v=menu-compartilhar" defer></script>
 </head>
 <body>
     <nav class="tool-dock" aria-label="Opções de escrita">
@@ -18,24 +18,10 @@
           <span class="dock-label">Cadernos</span>
         </button>
       </div>
-      <details class="dock-item sound-menu">
-        <summary id="sound-button" class="dock-action">
-          <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
-          <span class="dock-label">Som</span>
-        </summary>
-        <div class="sound-panel">
-          <div class="volume-control">
-            <label for="effects-volume">Volume</label>
-            <input id="effects-volume" type="range" min="0" max="100" value="75">
-            <span id="volume-value" aria-hidden="true">75%</span>
-          </div>
-          <button type="button" id="mute-button" aria-pressed="true">Efeitos sonoros</button>
-        </div>
-      </details>
       <div class="dock-item">
-        <button type="button" id="appearance-button" class="dock-action" aria-haspopup="dialog">
-          <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
-          <span class="dock-label">Aparência</span>
+        <button type="button" id="menu-button" class="dock-action" aria-haspopup="dialog">
+          <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <span class="dock-label">Menu</span>
         </button>
       </div>
       <div class="dock-item">
@@ -57,16 +43,10 @@
         </button>
       </div>
       <div class="dock-item">
-        <button type="button" id="download-button" class="dock-action">
-          <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-          <span class="dock-label">Baixar carta</span>
+        <button type="button" id="share-button" class="dock-action" aria-haspopup="dialog">
+          <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>
+          <span class="dock-label">Compartilhar</span>
         </button>
-      </div>
-      <div class="dock-item">
-        <a id="send-letter" class="dock-action" href="./carta.html">
-          <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
-          <span class="dock-label">Enviar carta</span>
-        </a>
       </div>
     </nav>
   <main class="desk">
@@ -112,9 +92,48 @@
   </main>
   <dialog id="appearance" aria-labelledby="appearance-title">
     <div class="dialog-heading">
-      <h1 id="appearance-title">Aparência</h1>
-      <form method="dialog"><button aria-label="Fechar configurações">✕</button></form>
+      <h1 id="appearance-title">Menu</h1>
+      <form method="dialog"><button aria-label="Fechar menu">✕</button></form>
     </div>
+    <fieldset class="settings-group">
+      <legend>Aparência</legend>
+      <div class="appearance-field">
+        <label for="scene">Cenário</label>
+        <select id="scene">
+          <option value="classic">Escritório clássico</option>
+          <option value="night">Noite azul</option>
+          <option value="forest">Floresta</option>
+          <option value="candle">À luz de velas</option>
+          <option value="custom">Cor personalizada</option>
+        </select>
+      </div>
+      <div class="appearance-field" id="custom-background" hidden>
+        <label for="background-color">Cor do fundo</label>
+        <input id="background-color" type="color" value="#322932">
+      </div>
+      <div class="appearance-field range-field">
+        <label for="writing-size">Tamanho da letra</label>
+        <input id="writing-size" type="range" min="14" max="32" value="20">
+        <output for="writing-size" id="writing-size-value">20 px</output>
+      </div>
+    </fieldset>
+    <fieldset class="settings-group">
+      <legend>Luz</legend>
+      <div class="appearance-field range-field">
+        <label for="light-level">Intensidade</label>
+        <input id="light-level" type="range" min="0" max="100" value="70">
+        <output for="light-level" id="light-value">70%</output>
+      </div>
+    </fieldset>
+    <fieldset class="settings-group">
+      <legend>Som</legend>
+      <div class="appearance-field range-field">
+        <label for="effects-volume">Volume</label>
+        <input id="effects-volume" type="range" min="0" max="100" value="75">
+        <output for="effects-volume" id="volume-value">75%</output>
+      </div>
+      <button type="button" id="mute-button" aria-pressed="true">Efeitos sonoros</button>
+    </fieldset>
     <div class="appearance-field">
       <label for="save-mode">Salvamento</label>
       <select id="save-mode">
@@ -122,30 +141,23 @@
         <option value="automatic">Automático</option>
       </select>
     </div>
-    <div class="appearance-field">
-      <label for="writing-size">Tamanho da letra</label>
-      <input id="writing-size" type="range" min="14" max="32" value="20">
-      <output for="writing-size" id="writing-size-value">20 px</output>
+  </dialog>
+  <dialog id="share-dialog" aria-labelledby="share-dialog-title">
+    <div class="dialog-heading">
+      <h1 id="share-dialog-title">Compartilhar</h1>
+      <form method="dialog"><button aria-label="Fechar opções de compartilhamento">✕</button></form>
     </div>
-    <div class="appearance-field">
-      <label for="light-level">Intensidade da luz</label>
-      <input id="light-level" type="range" min="0" max="100" value="70">
-      <output for="light-level" id="light-value">70%</output>
+    <div class="share-choices">
+      <button id="download-button" type="button" class="share-choice">
+        <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+        <span><strong>Baixar carta</strong><small>Baixa o caderno em PDF</small></span>
+      </button>
+      <a id="send-letter" class="share-choice" href="./carta.html">
+        <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+        <span><strong>Enviar carta</strong><small>Cria um link com envelope animado</small></span>
+      </a>
     </div>
-    <div class="appearance-field">
-      <label for="scene">Cenário</label>
-      <select id="scene">
-        <option value="classic">Escritório clássico</option>
-        <option value="night">Noite azul</option>
-        <option value="forest">Floresta</option>
-        <option value="candle">À luz de velas</option>
-        <option value="custom">Cor personalizada</option>
-      </select>
-    </div>
-    <div class="appearance-field" id="custom-background" hidden>
-      <label for="background-color">Cor do fundo</label>
-      <input id="background-color" type="color" value="#322932">
-    </div>
+    <p id="share-status" role="status"></p>
   </dialog>
   <dialog id="drafts" aria-labelledby="drafts-title">
     <div class="dialog-heading">

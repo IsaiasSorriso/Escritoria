@@ -11,7 +11,7 @@
 body { margin: 0; min-height: 100dvh; }
 button, input, textarea { font: inherit; }
 button { color: inherit; cursor: pointer; }
-button:focus-visible, input:focus-visible {
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
@@ -76,36 +76,6 @@ button:focus-visible, input:focus-visible {
     margin-right: 8px;
   }
 }
-.sound-menu { z-index: 1; }
-.sound-menu summary { list-style: none; }
-.sound-menu summary::-webkit-details-marker { display: none; }
-.sound-menu[data-muted] .dock-icon { color: var(--muted); }
-.sound-menu[open] .dock-label { max-width: 0; opacity: 0; margin-right: 0; }
-.sound-panel {
-  position: absolute;
-  top: 0;
-  right: calc(100% + 8px);
-  width: 218px;
-  padding: 9px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--scene-mid, #221b16);
-  box-shadow: 0 8px 24px #0008;
-}
-.sound-panel button { width: 100%; }
-.sound-menu:not([open]) .sound-panel { display: none; }
-.sound-panel button[aria-pressed="true"]::after { content: " · Ligados"; }
-.sound-panel button[aria-pressed="false"]::after { content: " · Desligados"; }
-.volume-control {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 0 8px;
-  min-height: 34px;
-  font-size: 13px;
-}
-.volume-control input { width: 76px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-#volume-value { min-width: 4ch; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 button {
   background: transparent;
   border: 1px solid var(--border);
@@ -148,8 +118,9 @@ body[data-scene="custom"] {
   color: #fff6df;
   border: 0;
   border-bottom: 1px solid var(--border);
-  padding: 4px;
-  background: transparent;
+  min-height: 36px;
+  padding: 5px 8px;
+  background: #ffffff06;
   font: 17px Georgia, serif;
 }
 .document-bar input::placeholder { color: #ded9bd; }
@@ -450,6 +421,39 @@ dialog {
 dialog::backdrop { background: #11150fc9; }
 .dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+#appearance, #share-dialog { background: #241d17; }
+.settings-group {
+  min-width: 0;
+  margin: 16px 0 0;
+  padding: 8px 12px 12px;
+  border: 1px solid #d9ae6e31;
+  border-radius: 8px;
+}
+.settings-group legend { padding: 0 5px; color: var(--accent); font-size: 14px; }
+.settings-group #mute-button { margin-top: 10px; }
+#mute-button[aria-pressed="true"]::after { content: " · Ligados"; }
+#mute-button[aria-pressed="false"]::after { content: " · Desligados"; }
+.share-choices { display: grid; gap: 8px; margin-top: 16px; }
+.share-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  text-align: left;
+  text-decoration: none;
+  font: inherit;
+  color: inherit;
+  background: #34271d;
+}
+.share-choice:hover, .share-choice:enabled:hover { background: #463224; }
+.share-choice svg { color: var(--accent); }
+.share-choice strong, .share-choice small { display: block; }
+.share-choice small { color: #d7c4ad; margin-top: 2px; }
+#share-status { margin: 12px 0 0; color: #d7c4ad; font-size: 13px; }
+#share-status:empty { display: none; }
 #crop-dialog { background: #241d17; }
 .crop-instructions { margin: 8px 0 0; color: #d7c4ad; font-size: 13px; }
 .crop-preview {
@@ -532,12 +536,28 @@ dialog::backdrop { background: #11150fc9; }
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 12px;
-  margin-top: 18px;
+  margin-top: 12px;
 }
+.settings-group .appearance-field:first-of-type { margin-top: 0; }
 .appearance-field[hidden] { display: none; }
 .appearance-field label { flex: 1; }
-.appearance-field input, .appearance-field select { accent-color: var(--accent); }
-.appearance-field select { max-width: 100%; padding: 6px; }
+.appearance-field select, .appearance-field input[type="color"] {
+  min-height: 34px;
+  max-width: 100%;
+  padding: 5px 8px;
+  border: 1px solid #d9ae6e4f;
+  border-radius: 5px;
+  background: #181310;
+  color: inherit;
+  font: inherit;
+}
+.appearance-field input[type="color"] { width: 56px; padding: 4px; cursor: pointer; }
+.appearance-field.range-field {
+  display: grid;
+  grid-template-columns: 1fr minmax(52px, 1fr) 4.5ch;
+}
+.range-field input { min-width: 0; width: 100%; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.range-field output { color: var(--muted); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
 #drafts {
   width: min(520px, calc(100% - 32px));
   padding: clamp(16px, 5vw, 26px);

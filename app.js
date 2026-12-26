@@ -15,6 +15,8 @@ const cropStatus = document.querySelector('#crop-status');
 const cropSelectedButton = document.querySelector('#crop-selected-image');
 const imageActions = document.querySelector('#image-actions');
 const downloadButton = document.querySelector('#download-button');
+const shareDialog = document.querySelector('#share-dialog');
+const shareStatus = document.querySelector('#share-status');
 const feed = document.querySelector('#feed');
 const machine = document.querySelector('.machine');
 const paper = document.querySelector('.paper');
@@ -34,7 +36,6 @@ const draftCategory = document.querySelector('#draft-category');
 const draftCategories = new Map([...draftCategory.options].map(option => [option.value, option.textContent]));
 const activeDraftName = document.querySelector('#active-draft-name');
 const categoryStatus = document.querySelector('#category-status');
-const soundMenu = document.querySelector('.sound-menu');
 const soundButton = document.querySelector('#mute-button');
 const volumeControl = document.querySelector('#effects-volume');
 const volumeValue = document.querySelector('#volume-value');
@@ -394,11 +395,9 @@ function playKey(lineBreak) {
     : { frequency: 2200, pitch: 0.85 + Math.random() * 0.45, strength: 0.28, duration: 0.035 });
 }
 
-function playBell() {
-  const context = audioContext();
-  if (!context) return;
-  const start = context.currentTime;
-  for (const [frequency, strength, decay] of [[1480, 0.075, 0.42], [2212, 0.045, 0.23], [3527, 0.025, 0.13]]) {
+function playChime(context, notes, delay = 0) {
+  const start = context.currentTime + delay;
+  for (const [frequency, strength, decay] of notes) {
     const tone = context.createOscillator();
     const volume = context.createGain();
     tone.frequency.value = frequency;
@@ -410,11 +409,17 @@ function playBell() {
   }
 }
 
+function playBell() {
+  const context = audioContext();
+  if (context) playChime(context, [[1480, 0.075, 0.42], [2212, 0.045, 0.23], [3527, 0.025, 0.13]]);
+}
+
 function playCarriage() {
   const context = audioContext();
   if (!context) return;
   playNoise(context, { frequency: 680, pitch: 0.46, strength: 0.32, duration: 0.1 });
   playNoise(context, { frequency: 1420, pitch: 0.7, strength: 0.35, duration: 0.07, delay: 0.07 });
+  playChime(context, [[1930, 0.09, 0.17], [2970, 0.027, 0.09]], 0.045);
 }
 
 function followTyping() {
@@ -506,16 +511,11 @@ soundButton.addEventListener('click', () => {
 
 function updateVolume() {
   soundButton.setAttribute('aria-pressed', state.sound);
-  soundMenu.toggleAttribute('data-muted', !state.sound || state.volume === 0);
   volumeValue.textContent = state.volume + '%';
   if (effectsGain) {
     effectsGain.gain.value = maxEffectsGain * state.volume / 100;
   }
 }
-
-document.addEventListener('click', event => {
-  if (soundMenu.open && !soundMenu.contains(event.target)) soundMenu.open = false;
-});
 
 volumeControl.addEventListener('input', () => {
   state.volume = volumeControl.valueAsNumber;
@@ -538,7 +538,7 @@ function updateWritingSize() {
   sizeValue.textContent = state.fontSize + ' px';
 }
 
-document.querySelector('#appearance-button').addEventListener('click', () => appearance.showModal());
+document.querySelector('#menu-button').addEventListener('click', () => appearance.showModal());
 saveMode.addEventListener('change', () => {
   state.autoSave = saveMode.value === 'automatic';
   const draft = activeDraft();
@@ -671,11 +671,7 @@ focusButton.addEventListener('click', () => {
   setFocusMode(!document.body.classList.contains('focus-mode'));
 });
 window.addEventListener('keydown', event => {
-  if (event.key !== 'Escape') return;
-  if (soundMenu.open) {
-    soundMenu.open = false;
-    soundMenu.querySelector('summary').focus();
-  } else if (document.body.classList.contains('focus-mode')) setFocusMode(false);
+  if (event.key === 'Escape' && document.body.classList.contains('focus-mode')) setFocusMode(false);
 });
 
 function imageBox(image) {
@@ -1189,6 +1185,10 @@ document.querySelector('#save-button').addEventListener('click', () => {
   openDrafts(activeDraft().category ? '' : 'Escolha uma categoria para salvar o caderno.');
 });
 document.querySelector('#save-notebook').addEventListener('click', saveNotebook);
+document.querySelector('#share-button').addEventListener('click', () => {
+  shareStatus.textContent = '';
+  shareDialog.showModal();
+});
 
 document.querySelector('#send-letter').addEventListener('click', () => {
   try {
@@ -1224,10 +1224,12 @@ clearDialog.querySelector('form').addEventListener('submit', event => {
 downloadButton.addEventListener('click', async () => {
   const draft = activeDraft();
   downloadButton.disabled = true;
+  shareStatus.textContent = 'Preparando a carta…';
   try {
     await downloadLetterPdf({ title: draft.title.trim(), message: draft.body, images: (draft.images ?? []).map(image => image.source) });
+    shareStatus.textContent = 'Download iniciado.';
   } catch {
-    saved.textContent = 'Não foi possível baixar a carta.';
+    shareStatus.textContent = 'Não foi possível baixar a carta.';
   } finally {
     downloadButton.disabled = false;
   }
