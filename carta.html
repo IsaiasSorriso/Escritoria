@@ -6,9 +6,9 @@
   <meta name="referrer" content="no-referrer">
   <title>Cartas da Escritoria</title>
   <link rel="stylesheet" href="./style.css?v=pequeno-principe-2">
-  <link rel="stylesheet" href="./carta.css?v=folha-maior">
+  <link rel="stylesheet" href="./carta.css?v=carta-clicavel">
   <script src="./letter-pdf.js" defer></script>
-  <script src="./carta.js?v=fechar-envelope" defer></script>
+  <script src="./carta.js?v=carta-clicavel" defer></script>
 </head>
 <body class="letters">
   <header class="letters-header">
@@ -17,7 +17,6 @@
     <div id="received-letter-actions" class="received-letter-actions" hidden>
       <a href="./carta.html?escrever">Escrever uma carta</a>
       <button id="download-letter" type="button" class="primary">Baixar carta</button>
-      <button id="close-envelope" type="button" aria-controls="opened-letter">Voltar ao envelope</button>
       <span id="letter-download-status" role="status"></span>
     </div>
   </header>
@@ -64,7 +63,7 @@
       <div class="envelope-scene" id="envelope-scene">
         <div class="letter-track" id="letter-track">
           <div class="letter-track-inner">
-            <article class="opened-letter" id="opened-letter" tabindex="-1" aria-label="Carta aberta" hidden>
+            <article class="opened-letter" id="opened-letter" tabindex="0" aria-label="Carta aberta. Pressione Enter ou Espaço para voltar ao envelope." aria-keyshortcuts="Enter Space" hidden>
               <header id="letter-recipient"></header>
               <p id="opened-message"></p>
               <footer id="letter-sender"></footer>

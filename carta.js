@@ -7,7 +7,6 @@ const share = document.querySelector('#share-letter');
 const linkField = document.querySelector('#letter-url');
 const copyStatus = document.querySelector('#copy-status');
 const envelope = document.querySelector('#open-envelope');
-const closeEnvelope = document.querySelector('#close-envelope');
 const envelopeAction = document.querySelector('#envelope-action');
 const envelopeScene = document.querySelector('#envelope-scene');
 const letterTrack = document.querySelector('#letter-track');
@@ -107,7 +106,6 @@ function resetEnvelope() {
   envelopeAction.hidden = false;
   openedLetter.hidden = true;
   receivedActions.hidden = true;
-  closeEnvelope.disabled = false;
   backToWriting.hidden = false;
   downloadStatus.textContent = '';
   document.body.classList.remove('letter-open');
@@ -129,8 +127,8 @@ envelope.addEventListener('click', () => {
   });
 });
 
-closeEnvelope.addEventListener('click', () => {
-  closeEnvelope.disabled = true;
+function returnLetterToEnvelope() {
+  if (!envelopeScene.classList.contains('is-revealed')) return;
   envelopeScene.classList.add('is-closing');
   envelopeScene.classList.remove('is-revealed');
   openedLetter.scrollIntoView({ block: 'start' });
@@ -139,6 +137,18 @@ closeEnvelope.addEventListener('click', () => {
     envelope.focus({ preventScroll: true });
     envelope.scrollIntoView({ block: 'nearest' });
   });
+}
+
+openedLetter.addEventListener('click', () => {
+  const selection = window.getSelection();
+  if (selection && !selection.isCollapsed && openedLetter.contains(selection.anchorNode)) return;
+  returnLetterToEnvelope();
+});
+
+openedLetter.addEventListener('keydown', event => {
+  if ((event.key !== 'Enter' && event.key !== ' ') || event.repeat) return;
+  event.preventDefault();
+  returnLetterToEnvelope();
 });
 
 downloadLetter.addEventListener('click', async () => {
