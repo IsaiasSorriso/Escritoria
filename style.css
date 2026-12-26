@@ -455,6 +455,10 @@ h1 { margin: 0; font: 26px Georgia, serif; }
   .dock-action { padding-inline: 7px; }
   .dock-icon { width: 18px; height: 18px; }
 }
+@media (max-height: 360px) {
+  .tool-dock { --dock-size: 30px; gap: 3px; }
+  .dock-action { padding-inline: 5px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .dock-label { transition: none; }
 }
