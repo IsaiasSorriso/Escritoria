@@ -108,7 +108,7 @@
   display: grid;
   place-items: center;
   gap: 18px;
-  width: min(100%, 490px, calc(100vw - 36px));
+  width: min(100%, 640px);
   margin: 0;
   padding: 0;
   border: 0;

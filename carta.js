@@ -8,6 +8,8 @@ const linkField = document.querySelector('#letter-url');
 const copyStatus = document.querySelector('#copy-status');
 const envelope = document.querySelector('#open-envelope');
 const envelopeAction = document.querySelector('#envelope-action');
+const paperOut = document.querySelector('#paper-out');
+const paperIn = document.querySelector('#paper-in');
 const envelopeScene = document.querySelector('#envelope-scene');
 const letterTrack = document.querySelector('#letter-track');
 const openedLetter = document.querySelector('#opened-letter');
@@ -83,6 +85,24 @@ function openReceivedLetter(letter) {
   document.querySelector('#letter-sender').textContent = letter.sender;
 }
 
+function playPaperSound(sound) {
+  const otherSound = sound === paperOut ? paperIn : paperOut;
+  otherSound.pause();
+  let volume = 75;
+  try {
+    const saved = JSON.parse(localStorage.getItem('escritoria.cadernos.v1'));
+    if (saved?.sound === false) return;
+    if (Number.isInteger(saved?.volume) && saved.volume >= 0 && saved.volume <= 100) volume = saved.volume;
+  } catch {
+    // Play at the default volume when local preferences are unavailable.
+  }
+  if (volume === 0) return;
+  sound.volume = volume / 100;
+  const skipLeadIn = sound === paperOut && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  sound.currentTime = skipLeadIn ? 0.39 : 0;
+  void sound.play().catch(() => {});
+}
+
 function afterLetterAnimation(name, finish) {
   const animation = letterTrack.getAnimations().find(candidate => candidate.animationName === name);
   letterAnimation = animation;
@@ -117,6 +137,7 @@ envelope.addEventListener('click', () => {
   envelope.disabled = true;
   envelopeAction.hidden = true;
   openedLetter.hidden = false;
+  playPaperSound(paperOut);
   afterLetterAnimation('draw-letter', () => {
     envelopeScene.classList.add('is-revealed');
     receivedActions.hidden = false;
@@ -132,6 +153,7 @@ function returnLetterToEnvelope() {
   envelopeScene.classList.add('is-closing');
   envelopeScene.classList.remove('is-revealed');
   openedLetter.scrollIntoView({ block: 'start' });
+  playPaperSound(paperIn);
   afterLetterAnimation('return-letter', () => {
     resetEnvelope();
     envelope.focus({ preventScroll: true });
@@ -216,6 +238,8 @@ function showLetterPage() {
   const payload = new URLSearchParams(location.hash.slice(1)).get('carta');
   composer.hidden = payload !== null;
   receivedLetter = undefined;
+  paperOut.pause();
+  paperIn.pause();
   resetEnvelope();
   document.querySelector('#delivery').hidden = true;
   document.querySelector('#invalid-letter').hidden = true;

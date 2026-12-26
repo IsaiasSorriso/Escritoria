@@ -6,9 +6,9 @@
   <meta name="referrer" content="no-referrer">
   <title>Cartas da Escritoria</title>
   <link rel="stylesheet" href="./style.css?v=pequeno-principe-2">
-  <link rel="stylesheet" href="./carta.css?v=carta-clicavel">
+  <link rel="stylesheet" href="./carta.css?v=som-do-envelope">
   <script src="./letter-pdf.js" defer></script>
-  <script src="./carta.js?v=carta-clicavel" defer></script>
+  <script src="./carta.js?v=som-do-envelope" defer></script>
 </head>
 <body class="letters">
   <header class="letters-header">
@@ -60,6 +60,8 @@
         <h1 id="delivery-title">Uma carta para você</h1>
         <p id="delivery-from"></p>
       </div>
+      <audio id="paper-out" src="./carta-papel-saindo.mp3" preload="auto"></audio>
+      <audio id="paper-in" src="./carta-papel-voltando.mp3" preload="auto"></audio>
       <div class="envelope-scene" id="envelope-scene">
         <div class="letter-track" id="letter-track">
           <div class="letter-track-inner">
