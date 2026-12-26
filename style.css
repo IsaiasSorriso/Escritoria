@@ -175,17 +175,17 @@ body[data-scene="custom"] {
   filter: drop-shadow(0 4px 6px #0b102570);
 }
 [data-scene="prince"] .theme-prince {
-  top: var(--paper-top);
-  left: -8px;
-  translate: 0 -34%;
+  top: max(var(--paper-top), clamp(35px, 9.25vw, 73px));
+  left: 0;
+  translate: 0 -66%;
   width: clamp(52px, 11vw, 110px);
-  background-image: url("./prince-seated.webp");
+  background-image: url("./prince-seated.webp?v=2");
 }
 [data-scene="prince"] .theme-fox {
   right: calc(-1 * var(--paper-inset) + 2px);
   bottom: -1px;
   width: clamp(50px, 10vw, 106px);
-  background-image: url("./prince-fox.webp");
+  background-image: url("./prince-fox.webp?v=2");
 }
 .paper-window.file-over .paper-reveal { outline: 2px dashed var(--accent); outline-offset: 3px; }
 .paper-images {
