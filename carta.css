@@ -38,7 +38,9 @@
   border-radius: 50%;
   font-size: 16px;
 }
-.letters-main { width: min(640px, calc(100% - 36px)); margin: 0 auto; padding: 46px 0 70px; }
+.letters-main { padding: 46px 0 70px; }
+#composer, #invalid-letter { width: min(640px, calc(100% - 36px)); margin-inline: auto; }
+#delivery { width: min(920px, calc(100% - clamp(20px, 5vw, 60px))); margin-inline: auto; }
 .letter-heading { text-align: center; }
 .letter-heading h1 { font: 500 clamp(30px, 7vw, 46px)/1.08 Georgia, serif; margin: 0; }
 .letter-heading p { color: #dac6ae; margin: 12px 0 0; }
@@ -106,7 +108,7 @@
   display: grid;
   place-items: center;
   gap: 18px;
-  width: min(100%, 490px);
+  width: min(100%, 490px, calc(100vw - 36px));
   margin: 0;
   padding: 0;
   border: 0;
@@ -206,7 +208,8 @@
 }
 .opened-letter {
   margin: 0;
-  padding: clamp(20px, 5vw, 33px);
+  min-height: clamp(220px, 37vw, 360px);
+  padding: clamp(22px, 5vw, 52px);
   border: 1px solid #ac8254;
   border-radius: 3px;
   background: repeating-linear-gradient(94deg, #98653709 0 1px, transparent 1px 4px),
@@ -256,7 +259,7 @@
 #opened-message {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font: 16px/1.75 "Courier New", monospace;
+  font: clamp(17px, 1.75vw, 21px)/1.65 "Courier New", monospace;
   margin: 16px 0;
 }
 .received-letter-actions {
