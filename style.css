@@ -15,28 +15,6 @@ button:focus-visible, input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
-.toolbar {
-  background: var(--scene-mid, #11110e);
-  background: color-mix(in srgb, var(--scene-mid, #11110e) 68%, #100e0d);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 76px;
-  padding: 12px clamp(16px, 5vw, 72px);
-  border-bottom: 1px solid var(--border);
-}
-.brand { display: flex; align-items: center; gap: 11px; font: 24px Georgia, serif; }
-.seal {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid #aa8b61;
-  border-radius: 50%;
-  color: var(--accent);
-  font-size: 18px;
-}
 .tool-dock {
   --dock-size: 42px;
   position: fixed;
@@ -59,9 +37,9 @@ button:focus-visible, input:focus-visible {
   min-width: var(--dock-size);
   width: max-content;
   padding: 0 10px;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: 6px;
-  background: var(--scene-mid, #221b16);
+  background: transparent;
   color: var(--accent);
   text-decoration: none;
   cursor: pointer;
@@ -142,7 +120,7 @@ button[aria-pressed="false"] span { color: var(--muted); }
 .primary { background: var(--accent); color: #241c11; border-color: transparent; font-weight: 650; }
 .primary:enabled:hover { background: #e8be80; }
 .desk {
-  min-height: calc(100dvh - 76px);
+  min-height: 100dvh;
   padding: clamp(22px, 6vh, 74px) 5% 18px;
   padding-inline-end: max(5%, 54px);
   background: radial-gradient(ellipse at 50% 70%, var(--scene-glow, #302118) 0%, var(--scene-mid, #1b1813) 42%, var(--scene-edge, #11110e) 80%);
@@ -404,7 +382,7 @@ textarea:focus { outline: none; }
 .strike-head { z-index: 1; }
 .shortcut { display: none; }
 kbd { border: 1px solid var(--border); border-radius: 3px; padding: 1px 4px; }
-body.focus-mode .toolbar > .brand, body.focus-mode .dock-item:not(.focus-tool),
+body.focus-mode .dock-item:not(.focus-tool),
 body.focus-mode #save-button,
 body.focus-mode .document-bar { visibility: hidden; }
 body.focus-mode .shortcut { display: inline; }
@@ -496,8 +474,7 @@ h1 { margin: 0; font: 26px Georgia, serif; }
 }
 @media (max-width: 540px) {
   .paper-window { height: clamp(255px, 58dvh, 560px); }
-  .toolbar { align-items: flex-start; flex-direction: column; }
-  .desk { min-height: calc(100dvh - 110px); padding-top: 20px; }
+  .desk { padding-top: 20px; }
   .machine { --paper-inset: 17px; }
   .knob { width: 14px; }
   .machine-base { margin-inline: 12px; }
