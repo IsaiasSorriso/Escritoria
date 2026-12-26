@@ -1,4 +1,5 @@
 const storageKey = 'escritoria.cadernos.v1';
+const letterDraftKey = 'escritoria.carta.texto';
 const compactPaperFraction = 0.29;
 const maxEffectsGain = 4;
 const title = document.querySelector('#title');
@@ -37,6 +38,7 @@ const soundButton = document.querySelector('#mute-button');
 const volumeControl = document.querySelector('#effects-volume');
 const volumeValue = document.querySelector('#volume-value');
 const appearance = document.querySelector('#appearance');
+const saveMode = document.querySelector('#save-mode');
 const lightControl = document.querySelector('#light-level');
 const lightValue = document.querySelector('#light-value');
 const sizeControl = document.querySelector('#writing-size');
@@ -62,7 +64,14 @@ function blankDraft() {
 function loadState() {
   try {
     const stored = JSON.parse(localStorage.getItem(storageKey));
-    if (stored?.items.some(item => item.id === stored.active)) return stored;
+    if (Array.isArray(stored?.items)) {
+      if (!stored.items.some(item => item.id === stored.active)) {
+        const draft = blankDraft();
+        stored.items.unshift(draft);
+        stored.active = draft.id;
+      }
+      return stored;
+    }
   } catch {
     // Start with a blank sheet if browser storage is unavailable.
   }
@@ -81,6 +90,10 @@ for (const draft of state.items) {
   if (draft.saved === undefined) draft.saved = Boolean(draft.category && draftCategories.has(draft.category));
   if (draft.saved && !draft.savedCategory) draft.savedCategory = draft.category;
 }
+const storedNotebooks = new Map(state.items
+  .filter(draft => draft.savedCategory || draft.category || draft.title || draft.body || draft.images?.length)
+  .map(draft => [draft.id, structuredClone(draft)]));
+state.autoSave = state.autoSave === true;
 if (!Number.isInteger(state.volume) || state.volume < 0 || state.volume > 100) state.volume = 75;
 if (!Number.isInteger(state.light) || state.light < 0 || state.light > 100) state.light = 70;
 if (!Number.isInteger(state.fontSize) || state.fontSize < 14 || state.fontSize > 32) state.fontSize = 20;
@@ -125,10 +138,28 @@ function activeDraft() {
   return state.items.find(item => item.id === state.active);
 }
 
+function hasCategory(draft) {
+  return Boolean(draft.category && draftCategories.has(draft.category));
+}
+
+function updateSaveStatus() {
+  const draft = activeDraft();
+  if (draft.saved) {
+    saved.textContent = 'Salvo neste navegador';
+  } else if (state.autoSave && !hasCategory(draft)) {
+    saved.textContent = 'Escolha uma categoria para salvar automaticamente';
+  } else {
+    saved.textContent = draft.title || draft.body || draft.images?.length || draft.savedCategory || draft.category
+      ? 'Alterações não salvas' : '';
+  }
+}
+
 function save() {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(state));
-    saved.textContent = activeDraft().saved ? 'Salvo neste navegador' : 'Rascunho recuperável';
+    const items = state.items.map(draft => storedNotebooks.get(draft.id)).filter(Boolean);
+    const active = storedNotebooks.has(state.active) ? state.active : null;
+    localStorage.setItem(storageKey, JSON.stringify({ ...state, active, items }));
+    updateSaveStatus();
     return true;
   } catch {
     saved.textContent = 'Falha ao salvar. Baixe seu texto.';
@@ -138,7 +169,24 @@ function save() {
 
 function saveDraftChanges(draft = activeDraft()) {
   draft.saved = false;
-  return save();
+  if (state.autoSave && hasCategory(draft)) return storeNotebook(draft);
+  updateSaveStatus();
+  return true;
+}
+
+function storeNotebook(draft) {
+  const previous = storedNotebooks.get(draft.id);
+  const wasSaved = draft.saved;
+  const previousCategory = draft.savedCategory;
+  draft.saved = true;
+  draft.savedCategory = draft.category;
+  storedNotebooks.set(draft.id, structuredClone(draft));
+  if (save()) return true;
+  draft.saved = wasSaved;
+  draft.savedCategory = previousCategory;
+  if (previous) storedNotebooks.set(draft.id, previous);
+  else storedNotebooks.delete(draft.id);
+  return false;
 }
 
 function sizePaper() {
@@ -487,6 +535,12 @@ function updateWritingSize() {
 }
 
 document.querySelector('#appearance-button').addEventListener('click', () => appearance.showModal());
+saveMode.addEventListener('change', () => {
+  state.autoSave = saveMode.value === 'automatic';
+  const draft = activeDraft();
+  if (state.autoSave && !draft.saved && hasCategory(draft)) storeNotebook(draft);
+  else save();
+});
 sizeControl.addEventListener('input', () => {
   state.fontSize = sizeControl.valueAsNumber;
   updateWritingSize();
@@ -1102,17 +1156,11 @@ function openDrafts(message = '') {
 
 function saveNotebook() {
   const draft = activeDraft();
-  if (!draft.category || !draftCategories.has(draft.category)) {
+  if (!hasCategory(draft)) {
     openDrafts('Escolha uma categoria para salvar o caderno.');
     return;
   }
-  const wasSaved = draft.saved;
-  const previousCategory = draft.savedCategory;
-  draft.saved = true;
-  draft.savedCategory = draft.category;
-  if (!save()) {
-    draft.saved = wasSaved;
-    draft.savedCategory = previousCategory;
+  if (!storeNotebook(draft)) {
     if (drafts.open) categoryStatus.textContent = 'Não foi possível salvar o caderno.';
     return;
   }
@@ -1125,6 +1173,14 @@ document.querySelector('#save-button').addEventListener('click', () => {
   openDrafts(activeDraft().category ? '' : 'Escolha uma categoria para salvar o caderno.');
 });
 document.querySelector('#save-notebook').addEventListener('click', saveNotebook);
+
+document.querySelector('#send-letter').addEventListener('click', () => {
+  try {
+    sessionStorage.setItem(letterDraftKey, writing.value);
+  } catch {
+    // The letter composer can still open with its own blank page.
+  }
+});
 
 document.querySelector('#new-button').addEventListener('click', () => {
   const draft = blankDraft();
@@ -1162,6 +1218,7 @@ downloadButton.addEventListener('click', async () => {
 });
 
 volumeControl.value = state.volume;
+saveMode.value = state.autoSave ? 'automatic' : 'manual';
 updateVolume();
 lightControl.value = state.light;
 sceneControl.value = state.scene;

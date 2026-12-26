@@ -166,13 +166,22 @@ function showLetterPage() {
 }
 
 if (!location.hash) {
+  let editorText = null;
   try {
-    const saved = JSON.parse(localStorage.getItem('escritoria.cadernos.v1'));
-    const draft = saved?.items.find(item => item.id === saved.active);
-    if (typeof draft?.body === 'string' && draft.body.length <= maxMessageLength) message.value = draft.body;
+    editorText = sessionStorage.getItem('escritoria.carta.texto');
+    sessionStorage.removeItem('escritoria.carta.texto');
   } catch {
-    // The composer is also usable without access to saved notebooks.
+    // A saved notebook can still supply the letter text.
   }
+  if (editorText === null) {
+    try {
+      const saved = JSON.parse(localStorage.getItem('escritoria.cadernos.v1'));
+      editorText = saved?.items.find(item => item.id === saved.active)?.body;
+    } catch {
+      // The composer is also usable without access to saved notebooks.
+    }
+  }
+  if (typeof editorText === 'string' && editorText.length <= maxMessageLength) message.value = editorText;
   refreshComposer();
 }
 
