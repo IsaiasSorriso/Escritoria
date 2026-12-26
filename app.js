@@ -10,6 +10,7 @@ const cropForm = document.querySelector('#crop-form');
 const cropImage = document.querySelector('#crop-image');
 const cropFrame = document.querySelector('#crop-frame');
 const cropStatus = document.querySelector('#crop-status');
+const cropSelectedButton = document.querySelector('#crop-selected-image');
 const downloadButton = document.querySelector('#download-button');
 const feed = document.querySelector('#feed');
 const machine = document.querySelector('.machine');
@@ -97,6 +98,7 @@ let drag;
 let pendingReturn;
 let importingImages = false;
 let cropTarget;
+let selectedPaperImage;
 let editSelection;
 
 function setLightPosition(level) {
@@ -782,6 +784,9 @@ function openCrop(draft, placement) {
 }
 
 cropForm.addEventListener('input', updateCropPreview);
+cropSelectedButton.addEventListener('click', () => {
+  if (selectedPaperImage) openCrop(activeDraft(), selectedPaperImage);
+});
 cropDialog.addEventListener('close', () => { cropTarget = undefined; });
 cropForm.addEventListener('submit', async event => {
   if (event.submitter?.value !== 'crop' || !cropTarget) return;
@@ -838,9 +843,12 @@ function renderPaperImages() {
   if (images.length) paper.style.setProperty('--image-text-top', (draft.imageTextTop ?? 32) + 'px');
   updateImageExtent();
   paperImages.hidden = images.length === 0;
+  cropSelectedButton.hidden = images.length === 0;
+  if (!images.includes(selectedPaperImage)) selectedPaperImage = images.at(-1);
   paperImages.replaceChildren(...images.map((placement, index) => {
     const figure = document.createElement('figure');
     figure.className = 'paper-image';
+    figure.addEventListener('focusin', () => { selectedPaperImage = placement; });
     positionImage(figure, placement);
     const image = document.createElement('img');
     image.src = placement.source;
@@ -866,7 +874,7 @@ function renderPaperImages() {
     const crop = document.createElement('button');
     crop.type = 'button';
     crop.className = 'image-crop';
-    crop.textContent = '✂︎';
+    crop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8.1 8.1 12.9 12.9m-12.9-5.1 4.1-4.2m3.6-3.6L21 3"/></svg>';
     crop.setAttribute('aria-label', 'Recortar imagem ' + (index + 1));
     crop.title = 'Recortar imagem';
     crop.setAttribute('aria-haspopup', 'dialog');
@@ -936,6 +944,7 @@ async function addPaperImages(files, point) {
       }
     }
     if (activeDraft() === draft) {
+      if (added) selectedPaperImage = images.at(-1);
       renderPaperImages();
       showWordCount();
       const image = added && paperImages.querySelector('.paper-image:last-child img');
