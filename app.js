@@ -698,7 +698,7 @@ function bindImageControls(figure, image) {
     if (gesture || !event.isPrimary || event.button !== 0 || event.target.closest('.image-remove')) return;
     event.preventDefault();
     const handle = event.target.closest('[data-resize]');
-    (handle ?? figure).focus({ preventScroll: true });
+    (handle ?? figure.querySelector('.image-move')).focus({ preventScroll: true });
     const controller = new AbortController();
     gesture = {
       id: event.pointerId, x: event.clientX, y: event.clientY,
@@ -771,8 +771,6 @@ function renderPaperImages() {
   paperImages.replaceChildren(...images.map((placement, index) => {
     const figure = document.createElement('figure');
     figure.className = 'paper-image';
-    figure.tabIndex = 0;
-    figure.setAttribute('aria-label', 'Imagem ' + (index + 1) + '. Use as setas para mover.');
     positionImage(figure, placement);
     const image = document.createElement('img');
     image.src = placement.source;
@@ -790,7 +788,12 @@ function renderPaperImages() {
       saveDraftChanges();
       writing.focus({ preventScroll: true });
     });
-    figure.append(image, remove);
+    const move = document.createElement('button');
+    move.type = 'button';
+    move.className = 'image-move';
+    move.setAttribute('aria-label', 'Mover imagem ' + (index + 1) + '. Use as setas.');
+    move.append(image);
+    figure.append(move, remove);
     for (const [mode, icon, label] of [
       ['width', '↔', 'Ajustar largura'], ['height', '↕', 'Ajustar altura'], ['both', '↘', 'Ajustar tamanho'],
     ]) {
