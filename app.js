@@ -783,6 +783,18 @@ function openCrop(draft, placement) {
   cropDialog.showModal();
 }
 
+function renderCroppedImage(image, edges, mimeType) {
+  const left = Math.floor(image.naturalWidth * edges.left / 100);
+  const top = Math.floor(image.naturalHeight * edges.top / 100);
+  const right = Math.ceil(image.naturalWidth * (1 - edges.right / 100));
+  const bottom = Math.ceil(image.naturalHeight * (1 - edges.bottom / 100));
+  const canvas = document.createElement('canvas');
+  canvas.width = right - left;
+  canvas.height = bottom - top;
+  canvas.getContext('2d').drawImage(image, left, top, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL(mimeType, 0.9);
+}
+
 cropForm.addEventListener('input', updateCropPreview);
 cropSelectedButton.addEventListener('click', () => {
   if (selectedPaperImage) openCrop(activeDraft(), selectedPaperImage);
@@ -800,8 +812,10 @@ cropForm.addEventListener('submit', async event => {
   const { draft, placement } = target;
   event.submitter.disabled = true;
   try {
-    const source = await cropPaperImage(placement.source, edges);
+    await cropImage.decode();
     if (!cropDialog.open || cropTarget !== target || !draft.images.includes(placement)) return;
+    const mimeType = placement.source.startsWith('data:image/jpeg') ? 'image/jpeg' : 'image/png';
+    const source = renderCroppedImage(cropImage, edges, mimeType);
     const original = { ...placement };
     const wasSaved = draft.saved;
     placement.source = source;
