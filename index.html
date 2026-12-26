@@ -151,26 +151,24 @@
       <h1 id="drafts-title">Cadernos</h1>
       <form method="dialog"><button type="submit" aria-label="Fechar cadernos">✕</button></form>
     </div>
-    <div class="appearance-field">
-      <label for="draft-category">Categoria do caderno aberto</label>
-      <select id="draft-category">
-        <option value="">Sem categoria</option>
-        <option value="poesia">Poesia</option>
-        <option value="cartas">Cartas</option>
-        <option value="diario">Diário</option>
-        <option value="livros">Livros</option>
-        <option value="contos">Contos</option>
-        <option value="anotacoes">Anotações</option>
-        <option value="outros">Outros</option>
-      </select>
-    </div>
-    <form id="category-form" class="category-form">
-      <label for="category-name">Nova categoria</label>
-      <div>
-        <input id="category-name" maxlength="40" required autocomplete="off">
-        <button type="submit">Criar</button>
+    <div class="draft-settings">
+      <div class="active-draft">
+        <span>Caderno aberto</span>
+        <strong id="active-draft-name"></strong>
       </div>
-    </form>
+      <label for="draft-category">Categoria
+        <select id="draft-category" aria-describedby="category-status">
+          <option value="">Sem categoria</option>
+          <option value="poesia">Poesia</option>
+          <option value="cartas">Cartas</option>
+          <option value="diario">Diário</option>
+          <option value="livros">Livros</option>
+          <option value="contos">Contos</option>
+          <option value="anotacoes">Anotações</option>
+          <option value="outros">Outros</option>
+        </select>
+      </label>
+    </div>
     <p id="category-status" role="status"></p>
     <div id="draft-list"></div>
     <div class="dialog-actions">

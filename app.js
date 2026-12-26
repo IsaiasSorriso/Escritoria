@@ -24,8 +24,7 @@ const drafts = document.querySelector('#drafts');
 const draftList = document.querySelector('#draft-list');
 const draftCategory = document.querySelector('#draft-category');
 const draftCategories = new Map([...draftCategory.options].map(option => [option.value, option.textContent]));
-const categoryForm = document.querySelector('#category-form');
-const categoryName = document.querySelector('#category-name');
+const activeDraftName = document.querySelector('#active-draft-name');
 const categoryStatus = document.querySelector('#category-status');
 const soundMenu = document.querySelector('.sound-menu');
 const soundButton = document.querySelector('#mute-button');
@@ -66,8 +65,12 @@ function loadState() {
 }
 
 const state = loadState();
-if (!Array.isArray(state.customCategories)) state.customCategories = [];
-for (const name of state.customCategories) addCategoryOption(name);
+for (const name of Array.isArray(state.customCategories) ? state.customCategories : []) {
+  const value = 'custom:' + name;
+  if (typeof name !== 'string' || !name.trim() || draftCategories.has(value)) continue;
+  draftCategories.set(value, name);
+  draftCategory.add(new Option(name, value));
+}
 for (const draft of state.items) {
   if (draft.saved === undefined) draft.saved = Boolean(draft.category && draftCategories.has(draft.category));
 }
@@ -667,11 +670,15 @@ paperWindow.addEventListener('drop', event => {
   addPaperImages([...event.dataTransfer.files]);
 });
 
+function draftName(draft) {
+  return draft.title.trim() || draft.body.trim().slice(0, 55) || 'Sem título';
+}
+
 function draftListItem(draft) {
   const item = document.createElement('li');
   const button = document.createElement('button');
   button.type = 'button';
-  button.textContent = draft.title.trim() || draft.body.trim().slice(0, 55) || 'Sem título';
+  button.textContent = draftName(draft);
   if (draft.id === state.active) button.setAttribute('aria-current', 'true');
   button.addEventListener('click', () => {
     state.active = draft.id;
@@ -702,50 +709,17 @@ function renderDraftList() {
   }
 }
 
-function addCategoryOption(name) {
-  const value = 'custom:' + name;
-  if (!draftCategories.has(value)) {
-    draftCategories.set(value, name);
-    draftCategory.add(new Option(name, value));
-  }
-  return value;
-}
-
-function setDraftCategory(category) {
-  activeDraft().category = category;
-  const stored = saveDraftChanges();
-  renderDraftList();
-  return stored;
-}
-
 draftCategory.addEventListener('change', () => {
-  categoryStatus.textContent = setDraftCategory(draftCategory.value) ? '' : 'Não foi possível guardar a categoria.';
-});
-
-categoryForm.addEventListener('submit', event => {
-  event.preventDefault();
-  const name = categoryName.value.trim().normalize('NFC');
-  if (!name) {
-    categoryStatus.textContent = 'Digite um nome para a categoria.';
-    categoryName.focus();
-    return;
-  }
-  if ([...draftCategories.values()].some(label => label.toLocaleLowerCase('pt-BR') === name.toLocaleLowerCase('pt-BR'))) {
-    categoryStatus.textContent = 'Já existe uma categoria com esse nome.';
-    categoryName.focus();
-    return;
-  }
-  state.customCategories.push(name);
-  draftCategory.value = addCategoryOption(name);
-  categoryStatus.textContent = setDraftCategory(draftCategory.value)
-    ? 'Categoria criada e selecionada.'
-    : 'Não foi possível guardar a categoria.';
-  categoryForm.reset();
+  activeDraft().category = draftCategory.value;
+  const stored = saveDraftChanges();
+  categoryStatus.textContent = stored ? '' : 'Não foi possível guardar a categoria.';
+  renderDraftList();
 });
 
 function openDrafts(message = '') {
-  const category = activeDraft().category;
-  draftCategory.value = draftCategories.has(category) ? category : '';
+  const draft = activeDraft();
+  activeDraftName.textContent = draftName(draft);
+  draftCategory.value = draftCategories.has(draft.category) ? draft.category : '';
   categoryStatus.textContent = message;
   renderDraftList();
   if (!drafts.open) drafts.showModal();
@@ -755,7 +729,7 @@ function openDrafts(message = '') {
 function saveNotebook() {
   const draft = activeDraft();
   if (!draft.category || !draftCategories.has(draft.category)) {
-    openDrafts('Escolha ou crie uma categoria para salvar o caderno.');
+    openDrafts('Escolha uma categoria para salvar o caderno.');
     return;
   }
   const wasSaved = draft.saved;
