@@ -619,6 +619,7 @@ async function addPaperImages(files) {
   imageStatus.textContent = 'Preparando imagens…';
   let issue = '';
   let added = 0;
+  let keptBackground = false;
   try {
     for (const file of files) {
       if (images.length >= 6) {
@@ -626,12 +627,14 @@ async function addPaperImages(files) {
         break;
       }
       try {
-        const source = await preparePaperImage(file);
+        const { source, cutout } = await preparePaperImage(file);
         if (draft.images !== images) break;
         images.push(source);
         const wasSaved = draft.saved;
-        if (saveDraftChanges(draft)) added++;
-        else {
+        if (saveDraftChanges(draft)) {
+          added++;
+          keptBackground ||= !cutout;
+        } else {
           images.pop();
           draft.saved = wasSaved;
           issue = 'O navegador não tem espaço para salvar esta imagem.';
@@ -644,9 +647,20 @@ async function addPaperImages(files) {
     if (activeDraft() === draft) {
       renderPaperImages();
       showWordCount();
-      followTyping();
+      const image = added && paperImages.querySelector('.paper-image:last-child img');
+      if (image) {
+        await image.decode().catch(() => {});
+        if (image.isConnected && activeDraft() === draft) {
+          const visiblePaper = feed.getBoundingClientRect();
+          const picture = image.getBoundingClientRect();
+          if (picture.top < visiblePaper.top + 12) feed.scrollTop += picture.top - visiblePaper.top - 12;
+          else if (picture.bottom > visiblePaper.bottom - 12) feed.scrollTop += picture.bottom - visiblePaper.bottom + 12;
+        }
+      }
     }
-    imageStatus.textContent = issue || (added ? 'Imagem adicionada à folha.' : '');
+    imageStatus.textContent = issue || (keptBackground
+      ? 'Imagem em preto e branco adicionada. O fundo foi mantido.'
+      : added ? 'Imagem adicionada à folha.' : '');
   } finally {
     importingImages = false;
   }

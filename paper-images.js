@@ -80,18 +80,24 @@
       context.drawImage(source, 0, 0, width, height);
       const pixels = context.getImageData(0, 0, width, height);
       const data = pixels.data;
-      const transparent = data.some((value, index) => index % 4 === 3 && value === 0);
-      const background = transparent ? null : backgroundColor(data, width, height);
-      const cutout = transparent || Boolean(background && removeConnectedBackground(data, width, height, background));
-      if (!cutout || !data.some((value, index) => index % 4 === 3 && value > 0)) {
-        throw new Error('Use uma imagem com fundo simples ou um PNG transparente.');
+      if (!data.some((value, index) => index % 4 === 3 && value > 0)) {
+        throw new Error('Essa imagem está totalmente transparente.');
       }
+      const transparent = data.some((value, index) => index % 4 === 3 && value < 255);
+      const background = transparent ? null : backgroundColor(data, width, height);
+      const cutout = transparent || Boolean(background &&
+        removeConnectedBackground(data, width, height, background) &&
+        data.some((value, index) => index % 4 === 3 && value > 0));
       for (let offset = 0; offset < data.length; offset += 4) {
         const gray = Math.round(data[offset] * 0.2126 + data[offset + 1] * 0.7152 + data[offset + 2] * 0.0722);
         data[offset] = data[offset + 1] = data[offset + 2] = gray;
+        if (!cutout) data[offset + 3] = 255;
       }
       context.putImageData(pixels, 0, 0);
-      return canvas.toDataURL('image/png');
+      return {
+        source: cutout ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.9),
+        cutout,
+      };
     } finally {
       URL.revokeObjectURL(url);
     }
