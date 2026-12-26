@@ -13,6 +13,7 @@ const cropFrame = document.querySelector('#crop-frame');
 const cropPreview = cropFrame.parentElement;
 const cropStatus = document.querySelector('#crop-status');
 const cropSelectedButton = document.querySelector('#crop-selected-image');
+const imageActions = document.querySelector('#image-actions');
 const downloadButton = document.querySelector('#download-button');
 const feed = document.querySelector('#feed');
 const machine = document.querySelector('.machine');
@@ -485,6 +486,9 @@ writing.addEventListener('compositionend', () => {
 });
 window.addEventListener('resize', () => {
   updateImageExtent();
+  (activeDraft().images ?? []).forEach((image, index) => {
+    if (paperImages.children[index]) positionImage(paperImages.children[index], image);
+  });
   sizePaper();
   if (pendingReturn) {
     if (drag?.target === 'light') returnPosition();
@@ -725,6 +729,7 @@ function positionImage(figure, image) {
   figure.style.top = image.y + 'px';
   figure.style.width = image.width * 100 + '%';
   figure.style.aspectRatio = image.width + ' / ' + image.height;
+  figure.classList.toggle('image-tools-inset', (1 - image.x - image.width) * paper.clientWidth < 48);
 }
 
 function adjustImage(figure, image, start, mode, dx, dy, text) {
@@ -893,6 +898,15 @@ function renderCroppedImage(image, edges, mimeType) {
 cropSelectedButton.addEventListener('click', () => {
   if (selectedPaperImage) openCrop(activeDraft(), selectedPaperImage);
 });
+document.querySelector('#center-selected-image').addEventListener('click', () => {
+  const image = selectedPaperImage;
+  if (!image) return;
+  const index = activeDraft().images.indexOf(image);
+  const figure = paperImages.children[index];
+  const start = imageBox(image);
+  const dx = (paper.clientWidth - start.width) / 2 - start.x;
+  if (figure && adjustImage(figure, image, start, 'move', dx, 0, paperTextRects())) saveDraftChanges();
+});
 cropDialog.addEventListener('close', () => {
   cropGesture?.abort();
   cropGesture = undefined;
@@ -955,7 +969,7 @@ function renderPaperImages() {
   if (images.length) paper.style.setProperty('--image-text-top', (draft.imageTextTop ?? 32) + 'px');
   updateImageExtent();
   paperImages.hidden = images.length === 0;
-  cropSelectedButton.hidden = images.length === 0;
+  imageActions.hidden = images.length === 0;
   if (!images.includes(selectedPaperImage)) selectedPaperImage = images.at(-1);
   paperImages.replaceChildren(...images.map((placement, index) => {
     const figure = document.createElement('figure');
@@ -1009,7 +1023,7 @@ function renderPaperImages() {
   }));
 }
 
-async function addPaperImages(files, point) {
+async function addPaperImages(files, dropY) {
   if (!files.length || importingImages) return;
   const draft = activeDraft();
   const images = draft.images ??= [];
@@ -1018,6 +1032,7 @@ async function addPaperImages(files, point) {
   let issue = '';
   let added = 0;
   let keptBackground = false;
+  let nextY;
   try {
     for (const file of files) {
       if (images.length >= 6) {
@@ -1032,11 +1047,11 @@ async function addPaperImages(files, point) {
         const scale = Math.min(180 / width, 145 / height, sheetWidth * 0.6 / width);
         const pictureWidth = Math.max(28, width * scale);
         const pictureHeight = Math.max(28, height * scale);
-        const x = Math.max(0, Math.min(sheetWidth - pictureWidth, point.x + added * 18 - pictureWidth / 2));
-        const y = Math.max(0, Math.min(sheetHeight - pictureHeight, point.y + added * 18 - pictureHeight / 2));
+        const x = (sheetWidth - pictureWidth) / 2;
+        const y = nextY ?? Math.max(0, Math.min(sheetHeight - pictureHeight, dropY - pictureHeight / 2));
         const placement = { source, x: x / sheetWidth, y, width: pictureWidth / sheetWidth, height: pictureHeight / sheetWidth };
         if (paperTextRects([imageBox(placement)]).length) {
-          issue = 'Solte a imagem numa parte da folha sem texto.';
+          issue = 'Solte a imagem numa altura da folha em que o centro esteja livre.';
           continue;
         }
         if (!images.length) draft.imageTextTop = writing.offsetTop;
@@ -1044,6 +1059,7 @@ async function addPaperImages(files, point) {
         const wasSaved = draft.saved;
         if (saveDraftChanges(draft)) {
           added++;
+          nextY = y + pictureHeight + 12;
           keptBackground ||= !cutout;
         } else {
           images.pop();
@@ -1092,7 +1108,7 @@ paperWindow.addEventListener('drop', event => {
   if (!event.dataTransfer.files.length) return;
   event.preventDefault();
   const sheet = paper.getBoundingClientRect();
-  addPaperImages([...event.dataTransfer.files], { x: event.clientX - sheet.left, y: event.clientY - sheet.top });
+  addPaperImages([...event.dataTransfer.files], event.clientY - sheet.top);
 });
 
 function draftName(draft) {

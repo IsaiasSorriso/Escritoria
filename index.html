@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11110e">
   <title>Escritoria — Máquina de escrever</title>
-  <link rel="stylesheet" href="./style.css?v=grade-recorte">
+  <link rel="stylesheet" href="./style.css?v=imagem-central">
   <script src="./letter-pdf.js" defer></script>
   <script src="./paper-images.js?v=recorte-2" defer></script>
-  <script src="./app.js?v=modo-de-salvar" defer></script>
+  <script src="./app.js?v=imagem-central" defer></script>
 </head>
 <body>
     <nav class="tool-dock" aria-label="Opções de escrita">
@@ -102,7 +102,10 @@
       <span id="count">0 palavras</span>
       <span id="return-hint" role="status"></span>
       <button type="button" id="save-button" class="primary" aria-haspopup="dialog">Salvar</button>
-      <button type="button" id="crop-selected-image" aria-haspopup="dialog" hidden>Recortar imagem</button>
+      <div id="image-actions" hidden>
+        <button type="button" id="center-selected-image">Centralizar imagem</button>
+        <button type="button" id="crop-selected-image" aria-haspopup="dialog">Recortar imagem</button>
+      </div>
       <span id="image-status" role="status"></span>
       <span class="shortcut"><kbd>Esc</kbd> sai do modo foco</span>
     </footer>
