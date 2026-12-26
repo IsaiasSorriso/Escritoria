@@ -98,6 +98,19 @@ button[aria-pressed="false"] span { color: var(--muted); }
 body[data-scene="night"] { --scene-glow: #26395a; --scene-mid: #161f34; --scene-edge: #0b101c; }
 body[data-scene="forest"] { --scene-glow: #304433; --scene-mid: #17291e; --scene-edge: #0c1712; }
 body[data-scene="candle"] { --scene-glow: #624128; --scene-mid: #39231b; --scene-edge: #1d1211; }
+body[data-scene="prince"] {
+  --accent: #eda36e;
+  --scene-glow: #563725;
+  --scene-mid: #252e33;
+  --scene-edge: #101723;
+  --muted: #c4c4ad;
+}
+body[data-scene="prince"] .desk {
+  background:
+    radial-gradient(ellipse at 50% 43%, #11182058 26%, #11182024 72%, #10172380),
+    url("./prince-world.webp") right clamp(-230px, -16vw, -65px) top / cover no-repeat,
+    #101723;
+}
 body[data-scene="custom"] {
   --scene-glow: var(--custom-scene);
   --scene-mid: color-mix(in srgb, var(--custom-scene) 55%, #08090a);
@@ -150,6 +163,29 @@ body[data-scene="custom"] {
   position: relative;
   margin-inline: var(--paper-inset);
   height: clamp(280px, 69dvh, 820px);
+}
+.theme-ornament { display: none; }
+[data-scene="prince"] .theme-ornament {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  aspect-ratio: 1;
+  pointer-events: none;
+  background: center / contain no-repeat;
+  filter: drop-shadow(0 4px 6px #0b102570);
+}
+[data-scene="prince"] .theme-prince {
+  top: var(--paper-top);
+  left: -8px;
+  translate: 0 -34%;
+  width: clamp(52px, 11vw, 110px);
+  background-image: url("./prince-seated.webp");
+}
+[data-scene="prince"] .theme-fox {
+  right: calc(-1 * var(--paper-inset) + 2px);
+  bottom: -1px;
+  width: clamp(50px, 10vw, 106px);
+  background-image: url("./prince-fox.webp");
 }
 .paper-window.file-over .paper-reveal { outline: 2px dashed var(--accent); outline-offset: 3px; }
 .paper-images {
@@ -385,6 +421,31 @@ textarea:focus { outline: none; }
   box-shadow: 0 14px 25px #11130c7d;
 }
 .machine-base span { width: 38px; height: 4px; border-radius: 4px; background: #a68c5d; }
+[data-scene="prince"] .paper {
+  background:
+    repeating-linear-gradient(94deg, #3829220c 0 1px, transparent 1px 5px),
+    linear-gradient(#696153, #927861 77%, #744c34);
+}
+[data-scene="prince"] .roller {
+  background: linear-gradient(#293622, #687e51 27%, #43563a 52%, #26301f 82%, #526442);
+}
+[data-scene="prince"] .machine-base {
+  background: linear-gradient(#697d50, #445538 46%, #2c3b2a);
+  border-color: #9fa87870;
+}
+[data-scene="prince"] .machine-base span { background: #e29b63; }
+[data-scene="prince"] .machine-base::before, [data-scene="prince"] .machine-base::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: clamp(38px, 8vw, 76px);
+  background: url("./prince-roses.webp") center / contain no-repeat;
+  pointer-events: none;
+}
+[data-scene="prince"] .machine-base::before { left: clamp(10px, 4%, 30px); }
+[data-scene="prince"] .machine-base::after { right: clamp(10px, 4%, 30px); scale: -1 1; }
+body.focus-mode[data-scene="prince"] .theme-ornament { opacity: .55; }
 .footer { justify-content: space-between; flex-wrap: wrap; padding: 19px 5px 0; }
 #image-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-inline-start: auto; }
 #image-actions[hidden] { display: none; }
@@ -623,6 +684,8 @@ h1 { margin: 0; font: 26px Georgia, serif; }
   border-top: 1px solid #d9ae6e30;
 }
 @media (max-width: 540px) {
+  [data-scene="prince"] .theme-prince { width: clamp(52px, 14vw, 70px); }
+  [data-scene="prince"] .theme-fox { width: clamp(44px, 12vw, 63px); }
   .paper-window { height: clamp(255px, 58dvh, 560px); }
   .desk { padding-top: 20px; }
   .machine { --paper-inset: 17px; }
