@@ -9,6 +9,7 @@ const cropDialog = document.querySelector('#crop-dialog');
 const cropForm = document.querySelector('#crop-form');
 const cropImage = document.querySelector('#crop-image');
 const cropFrame = document.querySelector('#crop-frame');
+const cropPreview = cropFrame.parentElement;
 const cropStatus = document.querySelector('#crop-status');
 const cropSelectedButton = document.querySelector('#crop-selected-image');
 const downloadButton = document.querySelector('#download-button');
@@ -98,6 +99,7 @@ let drag;
 let pendingReturn;
 let importingImages = false;
 let cropTarget;
+let cropGesture;
 let selectedPaperImage;
 let editSelection;
 
@@ -758,30 +760,69 @@ function bindImageControls(figure, image) {
   });
 }
 
-function cropEdges() {
-  const { left, right, top, bottom } = cropForm.elements;
-  return { left: left.valueAsNumber, right: right.valueAsNumber, top: top.valueAsNumber, bottom: bottom.valueAsNumber };
+function setCropEdges(edges) {
+  cropTarget.edges = edges;
+  cropPreview.style.setProperty('--crop-inset', `${edges.top}% ${edges.right}% ${edges.bottom}% ${edges.left}%`);
 }
 
-function updateCropPreview() {
-  const edges = cropEdges();
+function moveCropEdges(handle, start, dx, dy) {
+  const { width, height } = cropImage.getBoundingClientRect();
+  if (!width || !height) return;
   const opposite = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' };
-  for (const [name, value] of Object.entries(edges)) {
-    cropForm.elements[name].max = 95 - edges[opposite[name]];
-    cropForm.elements[name].setAttribute('aria-valuetext', value + '%');
+  const shift = { left: dx, right: -dx, top: dy, bottom: -dy };
+  const edges = { ...start };
+  for (const edge of handle.dataset.cropEdges.split(' ')) {
+    const span = edge === 'left' || edge === 'right' ? width : height;
+    const minSize = Math.min(40, Math.max(5, 2600 / span));
+    edges[edge] = Math.max(0, Math.min(100 - minSize - start[opposite[edge]], start[edge] + 100 * shift[edge] / span));
   }
-  cropFrame.style.inset = `${edges.top}% ${edges.right}% ${edges.bottom}% ${edges.left}%`;
+  setCropEdges(edges);
 }
 
 function openCrop(draft, placement) {
   cropTarget = { draft, placement };
-  for (const control of cropForm.querySelectorAll('input')) control.max = 95;
-  cropForm.reset();
   cropImage.src = placement.source;
   cropStatus.textContent = '';
-  updateCropPreview();
+  setCropEdges({ top: 0, right: 0, bottom: 0, left: 0 });
   cropDialog.showModal();
 }
+
+cropImage.addEventListener('load', () => {
+  cropPreview.style.setProperty('--crop-aspect', cropImage.naturalWidth / cropImage.naturalHeight);
+});
+
+cropFrame.addEventListener('pointerdown', event => {
+  const handle = event.target.closest('[data-crop-edges]');
+  if (!handle || !cropTarget || cropGesture || !event.isPrimary || event.button !== 0) return;
+  event.preventDefault();
+  const start = cropTarget.edges;
+  const { clientX, clientY, pointerId } = event;
+  const controller = new AbortController();
+  cropGesture = controller;
+  handle.setPointerCapture(pointerId);
+  const move = event => {
+    if (event.pointerId === pointerId && cropTarget) moveCropEdges(handle, start, event.clientX - clientX, event.clientY - clientY);
+  };
+  const finish = event => {
+    if (event.pointerId !== pointerId) return;
+    if (event.type === 'pointerup') move(event);
+    else if (cropTarget) setCropEdges(start);
+    controller.abort();
+    cropGesture = undefined;
+  };
+  window.addEventListener('pointermove', move, { signal: controller.signal });
+  window.addEventListener('pointerup', finish, { signal: controller.signal });
+  window.addEventListener('pointercancel', finish, { signal: controller.signal });
+});
+
+cropFrame.addEventListener('keydown', event => {
+  const handle = event.target.closest('[data-crop-edges]');
+  const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+  if (!handle || !direction || !cropTarget) return;
+  event.preventDefault();
+  const step = event.shiftKey ? 12 : 3;
+  moveCropEdges(handle, cropTarget.edges, direction[0] * step, direction[1] * step);
+});
 
 function renderCroppedImage(image, edges, mimeType) {
   const left = Math.floor(image.naturalWidth * edges.left / 100);
@@ -795,15 +836,18 @@ function renderCroppedImage(image, edges, mimeType) {
   return canvas.toDataURL(mimeType, 0.9);
 }
 
-cropForm.addEventListener('input', updateCropPreview);
 cropSelectedButton.addEventListener('click', () => {
   if (selectedPaperImage) openCrop(activeDraft(), selectedPaperImage);
 });
-cropDialog.addEventListener('close', () => { cropTarget = undefined; });
+cropDialog.addEventListener('close', () => {
+  cropGesture?.abort();
+  cropGesture = undefined;
+  cropTarget = undefined;
+});
 cropForm.addEventListener('submit', async event => {
   if (event.submitter?.value !== 'crop' || !cropTarget) return;
   event.preventDefault();
-  const edges = cropEdges();
+  const edges = cropTarget.edges;
   if (!Object.values(edges).some(Boolean)) {
     cropDialog.close();
     return;

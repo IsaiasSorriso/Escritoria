@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11110e">
   <title>Escritoria — Máquina de escrever</title>
-  <link rel="stylesheet" href="./style.css?v=recorte-visivel">
+  <link rel="stylesheet" href="./style.css?v=recorte-direto">
   <script src="./letter-pdf.js" defer></script>
   <script src="./paper-images.js?v=recorte-2" defer></script>
-  <script src="./app.js?v=recorte-2" defer></script>
+  <script src="./app.js?v=recorte-direto" defer></script>
 </head>
 <body>
     <nav class="tool-dock" aria-label="Opções de escrita">
@@ -170,17 +170,22 @@
   </dialog>
   <dialog id="crop-dialog" aria-labelledby="crop-title">
     <h1 id="crop-title">Recortar imagem</h1>
+    <p class="crop-instructions">Arraste os cantos ou as bordas do quadro.</p>
     <div class="crop-preview">
-      <img id="crop-image" alt="Prévia da imagem para recorte">
-      <span id="crop-frame" aria-hidden="true"></span>
+      <img id="crop-image" alt="Prévia da imagem para recorte" draggable="false">
+      <div class="crop-shade" aria-hidden="true"></div>
+      <div id="crop-frame" role="group" aria-label="Alças de recorte. Use as setas para ajustar pelo teclado.">
+        <button type="button" data-crop-edges="top left" aria-label="Canto superior esquerdo"></button>
+        <button type="button" data-crop-edges="top" aria-label="Borda superior"></button>
+        <button type="button" data-crop-edges="top right" aria-label="Canto superior direito"></button>
+        <button type="button" data-crop-edges="right" aria-label="Borda direita"></button>
+        <button type="button" data-crop-edges="bottom right" aria-label="Canto inferior direito"></button>
+        <button type="button" data-crop-edges="bottom" aria-label="Borda inferior"></button>
+        <button type="button" data-crop-edges="bottom left" aria-label="Canto inferior esquerdo"></button>
+        <button type="button" data-crop-edges="left" aria-label="Borda esquerda"></button>
+      </div>
     </div>
     <form id="crop-form" method="dialog">
-      <div class="crop-controls">
-        <label>Esquerda <input type="range" name="left" min="0" max="95" value="0"></label>
-        <label>Direita <input type="range" name="right" min="0" max="95" value="0"></label>
-        <label>Topo <input type="range" name="top" min="0" max="95" value="0"></label>
-        <label>Base <input type="range" name="bottom" min="0" max="95" value="0"></label>
-      </div>
       <p id="crop-status" role="status"></p>
       <div class="dialog-actions">
         <button type="submit" value="cancel">Cancelar</button>
