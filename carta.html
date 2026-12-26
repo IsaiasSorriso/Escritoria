@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <title>Cartas da Escritoria</title>
   <link rel="stylesheet" href="./style.css?v=pequeno-principe-2">
-  <link rel="stylesheet" href="./carta.css?v=tema-da-carta">
+  <link rel="stylesheet" href="./carta.css?v=rosas-na-carta">
   <script src="./letter-pdf.js" defer></script>
   <script src="./carta.js?v=tema-da-carta" defer></script>
 </head>
@@ -26,20 +26,22 @@
         <h1>Escreva uma carta</h1>
         <p>Compartilhe sua mensagem em um envelope que se abre ao toque.</p>
       </div>
-      <form id="letter-form" class="letter-form">
-        <div class="letter-address">
-          <label>Para <input name="recipient" maxlength="60" autocomplete="off" placeholder="Nome da pessoa"></label>
-          <label>De <input name="sender" maxlength="60" autocomplete="off" placeholder="Seu nome"></label>
-        </div>
-        <label for="letter-message">Mensagem</label>
-        <textarea id="letter-message" name="message" rows="8" maxlength="1600" required
-          placeholder="Escreva sua carta aqui…"></textarea>
-        <div class="letter-form-footer">
-          <span id="letter-count" aria-hidden="true">0 / 1600</span>
-          <button type="submit" class="primary">Gerar link da carta</button>
-        </div>
-        <p id="form-status" role="status" hidden></p>
-      </form>
+      <div class="letter-form-frame">
+        <form id="letter-form" class="letter-form">
+          <div class="letter-address">
+            <label>Para <input name="recipient" maxlength="60" autocomplete="off" placeholder="Nome da pessoa"></label>
+            <label>De <input name="sender" maxlength="60" autocomplete="off" placeholder="Seu nome"></label>
+          </div>
+          <label for="letter-message">Mensagem</label>
+          <textarea id="letter-message" name="message" rows="8" maxlength="1600" required
+            placeholder="Escreva sua carta aqui…"></textarea>
+          <div class="letter-form-footer">
+            <span id="letter-count" aria-hidden="true">0 / 1600</span>
+            <button type="submit" class="primary">Gerar link da carta</button>
+          </div>
+          <p id="form-status" role="status" hidden></p>
+        </form>
+      </div>
       <section id="share-letter" class="letter-share" aria-labelledby="share-title" hidden>
         <h2 id="share-title">Sua carta está pronta</h2>
         <p>Quem tiver o link pode ler a carta.</p>

@@ -273,12 +273,32 @@
     #101723;
 }
 .letters[data-scene]:not([data-scene="classic"]) .primary:enabled:hover { background: color-mix(in srgb, var(--accent) 82%, #fff4df); }
-.letters[data-scene="prince"] #composer .letter-heading {
-  position: relative;
-  padding-inline: clamp(26px, 9vw, 88px);
+.letters[data-scene="prince"] .letter-form-frame,
+.letters[data-scene="prince"] .letter-form { position: relative; }
+.letters[data-scene="prince"] .letter-form { margin-top: clamp(47px, 7vw, 69px); }
+.letters[data-scene="prince"] .letter-form-frame::before,
+.letters[data-scene="prince"] .letter-form-frame::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  width: clamp(32px, 7.35vw, 79px);
+  aspect-ratio: 1 / 3;
+  background: url("./prince-roses-side.webp") center / contain no-repeat;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 5px #0007);
 }
-.letters[data-scene="prince"] #composer .letter-heading::before,
-.letters[data-scene="prince"] #composer .letter-heading::after,
+.letters[data-scene="prince"] .letter-form-frame::before {
+  left: 0;
+  translate: -72% -50%;
+}
+.letters[data-scene="prince"] .letter-form-frame::after {
+  right: 0;
+  translate: 72% -50%;
+  scale: -1 -1;
+}
+.letters[data-scene="prince"] .letter-form::before,
+.letters[data-scene="prince"] .letter-form::after,
 .letters[data-scene="prince"] .envelope::before,
 .letters[data-scene="prince"] .envelope::after {
   content: "";
@@ -289,18 +309,26 @@
   pointer-events: none;
   filter: drop-shadow(0 4px 5px #0006);
 }
-.letters[data-scene="prince"] #composer .letter-heading::before,
+.letters[data-scene="prince"] .letter-form::before,
 .letters[data-scene="prince"] .envelope::before {
   left: 0;
   background-image: url("./prince-seated.webp?v=2");
 }
-.letters[data-scene="prince"] #composer .letter-heading::after,
+.letters[data-scene="prince"] .letter-form::after,
 .letters[data-scene="prince"] .envelope::after {
   right: 0;
   background-image: url("./prince-fox.webp?v=2");
 }
-.letters[data-scene="prince"] #composer .letter-heading::before { bottom: 28%; }
-.letters[data-scene="prince"] #composer .letter-heading::after { bottom: -7px; }
+.letters[data-scene="prince"] .letter-form::before {
+  top: 0;
+  left: clamp(10px, 3vw, 24px);
+  translate: 0 -66%;
+}
+.letters[data-scene="prince"] .letter-form::after {
+  top: 0;
+  right: clamp(10px, 3vw, 24px);
+  translate: 0 -96%;
+}
 .letters[data-scene="prince"] .envelope::before { top: 0; z-index: 5; translate: 0 -66%; }
 .letters[data-scene="prince"] .envelope::after { bottom: -2px; z-index: 5; }
 .letters[data-scene="prince"] .wax-seal { font-size: 0; }
@@ -309,6 +337,11 @@
   width: 76%;
   aspect-ratio: 1;
   background: url("./prince-roses.webp") center / contain no-repeat;
+}
+@media (max-width: 740px) {
+  .letters[data-scene="prince"] .letter-form-frame { padding-inline: clamp(8px, 2vw, 15px); }
+  .letters[data-scene="prince"] .letter-form-frame::before { translate: -51% -50%; }
+  .letters[data-scene="prince"] .letter-form-frame::after { translate: 51% -50%; }
 }
 @media (max-width: 450px) {
   .letters-main { padding-top: 34px; }
