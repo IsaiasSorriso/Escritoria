@@ -60,12 +60,6 @@
         </button>
       </div>
       <div class="dock-item">
-        <button type="button" id="save-button" class="dock-action">
-          <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h13l4 4v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm3 0v6h10V3M7 21v-7h10v7"/></svg>
-          <span class="dock-label">Salvar caderno</span>
-        </button>
-      </div>
-      <div class="dock-item">
         <button type="button" id="download-button" class="dock-action primary">
           <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
           <span class="dock-label">Baixar carta</span>
@@ -110,8 +104,7 @@
     <footer class="footer">
       <span id="count">0 palavras</span>
       <span id="return-hint" role="status"></span>
-      <button type="button" id="add-image">Adicionar imagem</button>
-      <input id="image-files" type="file" accept="image/*" multiple hidden>
+      <button type="button" id="save-button" class="primary" aria-haspopup="dialog">Salvar</button>
       <span id="image-status" role="status"></span>
       <span class="shortcut"><kbd>Esc</kbd> sai do modo foco</span>
     </footer>
@@ -170,6 +163,7 @@
       </label>
     </div>
     <p id="category-status" role="status"></p>
+    <p id="empty-draft-list" hidden>Nenhuma carta salva</p>
     <div id="draft-list"></div>
     <div class="dialog-actions">
       <button type="button" id="new-button">Novo caderno</button>

@@ -4,9 +4,7 @@ const maxEffectsGain = 4;
 const title = document.querySelector('#title');
 const writing = document.querySelector('#writing');
 const paperImages = document.querySelector('#paper-images');
-const imageFiles = document.querySelector('#image-files');
 const imageStatus = document.querySelector('#image-status');
-const addImageButton = document.querySelector('#add-image');
 const downloadButton = document.querySelector('#download-button');
 const feed = document.querySelector('#feed');
 const machine = document.querySelector('.machine');
@@ -22,6 +20,7 @@ const count = document.querySelector('#count');
 const saved = document.querySelector('#saved');
 const drafts = document.querySelector('#drafts');
 const draftList = document.querySelector('#draft-list');
+const emptyDraftList = document.querySelector('#empty-draft-list');
 const draftCategory = document.querySelector('#draft-category');
 const draftCategories = new Map([...draftCategory.options].map(option => [option.value, option.textContent]));
 const activeDraftName = document.querySelector('#active-draft-name');
@@ -73,6 +72,7 @@ for (const name of Array.isArray(state.customCategories) ? state.customCategorie
 }
 for (const draft of state.items) {
   if (draft.saved === undefined) draft.saved = Boolean(draft.category && draftCategories.has(draft.category));
+  if (draft.saved && !draft.savedCategory) draft.savedCategory = draft.category;
 }
 if (!Number.isInteger(state.volume) || state.volume < 0 || state.volume > 100) state.volume = 75;
 if (!Number.isInteger(state.light) || state.light < 0 || state.light > 100) state.light = 70;
@@ -90,6 +90,7 @@ let paperLevel = 0;
 let lightLevel = 0;
 let drag;
 let pendingReturn;
+let importingImages = false;
 
 function setLightPosition(level) {
   lightLevel = Math.max(0, Math.min(100, level));
@@ -611,10 +612,10 @@ function renderPaperImages() {
 }
 
 async function addPaperImages(files) {
-  if (!files.length || addImageButton.disabled) return;
+  if (!files.length || importingImages) return;
   const draft = activeDraft();
   const images = draft.images ??= [];
-  addImageButton.disabled = true;
+  importingImages = true;
   imageStatus.textContent = 'Preparando imagens…';
   let issue = '';
   let added = 0;
@@ -647,13 +648,10 @@ async function addPaperImages(files) {
     }
     imageStatus.textContent = issue || (added ? 'Imagem adicionada à folha.' : '');
   } finally {
-    addImageButton.disabled = false;
-    imageFiles.value = '';
+    importingImages = false;
   }
 }
 
-addImageButton.addEventListener('click', () => imageFiles.click());
-imageFiles.addEventListener('change', () => addPaperImages([...imageFiles.files]));
 paperWindow.addEventListener('dragover', event => {
   if (!event.dataTransfer.types.includes('Files')) return;
   event.preventDefault();
@@ -694,11 +692,14 @@ function draftListItem(draft) {
 function renderDraftList() {
   const groups = new Map();
   for (const draft of state.items) {
-    const category = draftCategories.has(draft.category) ? draft.category : '';
+    if (!draft.savedCategory) continue;
+    const category = draftCategories.has(draft.savedCategory) ? draft.savedCategory : '';
     if (!groups.has(category)) groups.set(category, []);
     groups.get(category).push(draft);
   }
   draftList.replaceChildren();
+  emptyDraftList.hidden = groups.size !== 0;
+  draftList.hidden = groups.size === 0;
   for (const [category, label] of draftCategories) {
     if (!groups.has(category)) continue;
     const heading = document.createElement('h2');
@@ -733,9 +734,12 @@ function saveNotebook() {
     return;
   }
   const wasSaved = draft.saved;
+  const previousCategory = draft.savedCategory;
   draft.saved = true;
+  draft.savedCategory = draft.category;
   if (!save()) {
     draft.saved = wasSaved;
+    draft.savedCategory = previousCategory;
     if (drafts.open) categoryStatus.textContent = 'Não foi possível salvar o caderno.';
     return;
   }
@@ -744,7 +748,9 @@ function saveNotebook() {
 }
 
 document.querySelector('#drafts-button').addEventListener('click', () => openDrafts());
-document.querySelector('#save-button').addEventListener('click', saveNotebook);
+document.querySelector('#save-button').addEventListener('click', () => {
+  openDrafts(activeDraft().category ? '' : 'Escolha uma categoria para salvar o caderno.');
+});
 document.querySelector('#save-notebook').addEventListener('click', saveNotebook);
 
 document.querySelector('#new-button').addEventListener('click', () => {

@@ -405,7 +405,7 @@ textarea:focus { outline: none; }
 .shortcut { display: none; }
 kbd { border: 1px solid var(--border); border-radius: 3px; padding: 1px 4px; }
 body.focus-mode .toolbar > .brand, body.focus-mode .dock-item:not(.focus-tool),
-body.focus-mode #add-image,
+body.focus-mode #save-button,
 body.focus-mode .document-bar { visibility: hidden; }
 body.focus-mode .shortcut { display: inline; }
 dialog {
@@ -470,6 +470,7 @@ dialog::backdrop { background: #11150fc9; }
 }
 #category-status { margin: 8px 0 0; color: var(--accent); font-size: 13px; }
 #category-status:empty { display: none; }
+#empty-draft-list { margin: 12px 0 16px; padding: 16px 0; color: #d7c4ad; text-align: center; }
 h1 { margin: 0; font: 26px Georgia, serif; }
 #draft-list { max-height: 42vh; overflow: auto; margin: 12px 0 16px; padding: 2px 4px; }
 #draft-list h2 {
