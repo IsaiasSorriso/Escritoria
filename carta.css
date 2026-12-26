@@ -358,12 +358,40 @@
 }
 .letters[data-scene="prince"] .envelope::before { top: 0; z-index: 5; translate: 0 -66%; }
 .letters[data-scene="prince"] .envelope::after { bottom: -2px; z-index: 5; }
-.letters[data-scene="prince"] .wax-seal { font-size: 0; }
+.letters[data-scene="prince"] .wax-seal {
+  font-size: 0;
+  background: none;
+  outline: none;
+  box-shadow: none;
+  filter: drop-shadow(0 4px 3px #3d2016a3);
+}
+.letters[data-scene="prince"] .wax-seal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 37% 25% at 52% 70%, #9a263e 32%, #c34e60 76%, #f38f8b 92%, transparent 100%),
+    radial-gradient(ellipse 33% 31% at 68% 45%, #811d38 30%, #b83d57 76%, #e37a7f 93%, transparent 100%),
+    radial-gradient(ellipse 31% 35% at 34% 47%, #98253f 34%, #cd5364 75%, #ee9290 93%, transparent 100%),
+    radial-gradient(ellipse 35% 31% at 52% 27%, #ac304a 35%, #d96070 79%, #f69c95 94%, transparent 100%),
+    linear-gradient(145deg, #d96672, #7d243d);
+  mask-image:
+    radial-gradient(ellipse 29% 26% at 43% 27%, #000 97%, transparent 100%),
+    radial-gradient(ellipse 28% 29% at 68% 34%, #000 97%, transparent 100%),
+    radial-gradient(ellipse 24% 26% at 73% 59%, #000 97%, transparent 100%),
+    radial-gradient(ellipse 32% 25% at 49% 74%, #000 97%, transparent 100%),
+    radial-gradient(ellipse 27% 30% at 28% 57%, #000 97%, transparent 100%);
+}
 .letters[data-scene="prince"] .wax-seal::after {
   content: "";
-  width: 76%;
-  aspect-ratio: 1;
-  background: url("./prince-roses.webp") center / contain no-repeat;
+  position: absolute;
+  inset: 24% 25% 29% 26%;
+  border-radius: 48% 57% 44% 52%;
+  rotate: -23deg;
+  background:
+    radial-gradient(ellipse 31% 28% at 51% 46%, #86223c 18%, #b43d57 65%, #f29890 87%, #79213a 100%, transparent 102%),
+    conic-gradient(from 16deg at 54% 49%, #c65065, #e07a7f 22%, #a52e4b 26%, #82233d 57%, #d2586b 60%, #e68084 77%, #c65065);
+  box-shadow: inset 1px 2px 2px #ffd1ac70, 0 2px 3px #63132d90;
 }
 @media (max-width: 740px) {
   .letters[data-scene="prince"] .letter-form-frame { padding-inline: clamp(8px, 2vw, 15px); }
