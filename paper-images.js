@@ -104,4 +104,19 @@
       URL.revokeObjectURL(url);
     }
   };
+
+  window.cropPaperImage = async (source, edges) => {
+    const image = new Image();
+    image.src = source;
+    await image.decode();
+    const left = Math.floor(image.naturalWidth * edges.left / 100);
+    const top = Math.floor(image.naturalHeight * edges.top / 100);
+    const right = Math.ceil(image.naturalWidth * (1 - edges.right / 100));
+    const bottom = Math.ceil(image.naturalHeight * (1 - edges.bottom / 100));
+    const canvas = document.createElement('canvas');
+    canvas.width = right - left;
+    canvas.height = bottom - top;
+    canvas.getContext('2d').drawImage(image, left, top, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL(source.startsWith('data:image/jpeg') ? 'image/jpeg' : 'image/png', 0.9);
+  };
 })();

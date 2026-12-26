@@ -167,6 +167,26 @@
       <button type="button" id="save-notebook" class="primary">Salvar caderno</button>
     </div>
   </dialog>
+  <dialog id="crop-dialog" aria-labelledby="crop-title">
+    <h1 id="crop-title">Recortar imagem</h1>
+    <div class="crop-preview">
+      <img id="crop-image" alt="Prévia da imagem para recorte">
+      <span id="crop-frame" aria-hidden="true"></span>
+    </div>
+    <form id="crop-form" method="dialog">
+      <div class="crop-controls">
+        <label>Esquerda <input type="range" name="left" min="0" max="95" value="0"></label>
+        <label>Direita <input type="range" name="right" min="0" max="95" value="0"></label>
+        <label>Topo <input type="range" name="top" min="0" max="95" value="0"></label>
+        <label>Base <input type="range" name="bottom" min="0" max="95" value="0"></label>
+      </div>
+      <p id="crop-status" role="status"></p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel">Cancelar</button>
+        <button type="submit" value="crop" class="primary">Aplicar recorte</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="clear-dialog" aria-labelledby="clear-title" aria-describedby="clear-description">
     <h1 id="clear-title">Limpar a folha?</h1>
     <p id="clear-description">Isso apaga o texto e as imagens do caderno aberto.</p>

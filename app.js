@@ -5,6 +5,11 @@ const title = document.querySelector('#title');
 const writing = document.querySelector('#writing');
 const paperImages = document.querySelector('#paper-images');
 const imageStatus = document.querySelector('#image-status');
+const cropDialog = document.querySelector('#crop-dialog');
+const cropForm = document.querySelector('#crop-form');
+const cropImage = document.querySelector('#crop-image');
+const cropFrame = document.querySelector('#crop-frame');
+const cropStatus = document.querySelector('#crop-status');
 const downloadButton = document.querySelector('#download-button');
 const feed = document.querySelector('#feed');
 const machine = document.querySelector('.machine');
@@ -91,6 +96,7 @@ let lightLevel = 0;
 let drag;
 let pendingReturn;
 let importingImages = false;
+let cropTarget;
 let editSelection;
 
 function setLightPosition(level) {
@@ -695,7 +701,7 @@ function adjustImage(figure, image, start, mode, dx, dy, text) {
 function bindImageControls(figure, image) {
   let gesture;
   figure.addEventListener('pointerdown', event => {
-    if (gesture || !event.isPrimary || event.button !== 0 || event.target.closest('.image-remove')) return;
+    if (gesture || !event.isPrimary || event.button !== 0 || event.target.closest('.image-remove, .image-crop')) return;
     event.preventDefault();
     const handle = event.target.closest('[data-resize]');
     (handle ?? figure.querySelector('.image-move')).focus({ preventScroll: true });
@@ -736,7 +742,7 @@ function bindImageControls(figure, image) {
     gesture = undefined;
   }
   figure.addEventListener('keydown', event => {
-    if (event.target.closest('.image-remove')) return;
+    if (event.target.closest('.image-remove, .image-crop')) return;
     const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     const direction = directions[event.key];
     if (!direction) return;
@@ -749,6 +755,70 @@ function bindImageControls(figure, image) {
     }
   });
 }
+
+function cropEdges() {
+  const { left, right, top, bottom } = cropForm.elements;
+  return { left: left.valueAsNumber, right: right.valueAsNumber, top: top.valueAsNumber, bottom: bottom.valueAsNumber };
+}
+
+function updateCropPreview() {
+  const edges = cropEdges();
+  const opposite = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' };
+  for (const [name, value] of Object.entries(edges)) {
+    cropForm.elements[name].max = 95 - edges[opposite[name]];
+    cropForm.elements[name].setAttribute('aria-valuetext', value + '%');
+  }
+  cropFrame.style.inset = `${edges.top}% ${edges.right}% ${edges.bottom}% ${edges.left}%`;
+}
+
+function openCrop(draft, placement) {
+  cropTarget = { draft, placement };
+  for (const control of cropForm.querySelectorAll('input')) control.max = 95;
+  cropForm.reset();
+  cropImage.src = placement.source;
+  cropStatus.textContent = '';
+  updateCropPreview();
+  cropDialog.showModal();
+}
+
+cropForm.addEventListener('input', updateCropPreview);
+cropDialog.addEventListener('close', () => { cropTarget = undefined; });
+cropForm.addEventListener('submit', async event => {
+  if (event.submitter?.value !== 'crop' || !cropTarget) return;
+  event.preventDefault();
+  const edges = cropEdges();
+  if (!Object.values(edges).some(Boolean)) {
+    cropDialog.close();
+    return;
+  }
+  const target = cropTarget;
+  const { draft, placement } = target;
+  event.submitter.disabled = true;
+  try {
+    const source = await cropPaperImage(placement.source, edges);
+    if (!cropDialog.open || cropTarget !== target || !draft.images.includes(placement)) return;
+    const original = { ...placement };
+    const wasSaved = draft.saved;
+    placement.source = source;
+    placement.x += original.width * edges.left / 100;
+    placement.y += imageBox(original).height * edges.top / 100;
+    placement.width *= 1 - (edges.left + edges.right) / 100;
+    placement.height *= 1 - (edges.top + edges.bottom) / 100;
+    if (!saveDraftChanges(draft)) {
+      Object.assign(placement, original);
+      draft.saved = wasSaved;
+      cropStatus.textContent = 'Não foi possível salvar o recorte.';
+      return;
+    }
+    cropDialog.close();
+    renderPaperImages();
+    paperImages.querySelectorAll('.image-crop')[draft.images.indexOf(placement)]?.focus({ preventScroll: true });
+  } catch {
+    cropStatus.textContent = 'Não foi possível recortar a imagem.';
+  } finally {
+    event.submitter.disabled = false;
+  }
+});
 
 function renderPaperImages() {
   const draft = activeDraft();
@@ -793,7 +863,15 @@ function renderPaperImages() {
     move.className = 'image-move';
     move.setAttribute('aria-label', 'Mover imagem ' + (index + 1) + '. Use as setas.');
     move.append(image);
-    figure.append(move, remove);
+    const crop = document.createElement('button');
+    crop.type = 'button';
+    crop.className = 'image-crop';
+    crop.textContent = '✂︎';
+    crop.setAttribute('aria-label', 'Recortar imagem ' + (index + 1));
+    crop.title = 'Recortar imagem';
+    crop.setAttribute('aria-haspopup', 'dialog');
+    crop.addEventListener('click', () => openCrop(draft, placement));
+    figure.append(move, crop, remove);
     for (const [mode, icon, label] of [
       ['width', '↔', 'Ajustar largura'], ['height', '↕', 'Ajustar altura'], ['both', '↘', 'Ajustar tamanho'],
     ]) {

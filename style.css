@@ -218,6 +218,7 @@ body[data-scene="custom"] {
 }
 .paper-image .image-move:enabled:hover { background: transparent; }
 .paper-image .image-remove { top: -10px; right: -8px; padding: 2px 6px; }
+.paper-image .image-crop { top: -10px; left: -8px; padding: 2px 5px; }
 .paper-image .image-resize {
   width: 24px;
   height: 24px;
@@ -434,6 +435,32 @@ dialog {
 dialog::backdrop { background: #11150fc9; }
 .dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+#crop-dialog { background: #241d17; }
+.crop-preview {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  margin: 15px auto;
+  background: #4b4035;
+}
+.crop-preview img { display: block; max-width: 100%; max-height: min(250px, 34vh); }
+#crop-frame {
+  position: absolute;
+  box-shadow: 0 0 0 400vmax #0009;
+  border: 1px dashed #ffe5b3;
+  pointer-events: none;
+}
+.crop-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin-bottom: 14px;
+}
+.crop-controls label { display: grid; gap: 5px; font-size: 13px; }
+.crop-controls input { width: 100%; margin: 0; accent-color: var(--accent); }
+#crop-status:empty { display: none; }
+#crop-status { color: var(--accent); font-size: 13px; }
 .appearance-field {
   display: flex;
   align-items: center;
