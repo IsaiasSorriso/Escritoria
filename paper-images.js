@@ -97,6 +97,8 @@
       return {
         source: cutout ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.9),
         cutout,
+        width,
+        height,
       };
     } finally {
       URL.revokeObjectURL(url);

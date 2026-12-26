@@ -91,6 +91,7 @@ let lightLevel = 0;
 let drag;
 let pendingReturn;
 let importingImages = false;
+let editSelection;
 
 function setLightPosition(level) {
   lightLevel = Math.max(0, Math.min(100, level));
@@ -148,6 +149,7 @@ function showDraft() {
   writing.value = draft.body;
   renderPaperImages();
   writing.setSelectionRange(0, 0);
+  editSelection = undefined;
   sizePaper();
   showWordCount();
   feed.scrollTop = 0;
@@ -238,9 +240,12 @@ function returnCarriage(earlyOffset, pointerX = Infinity) {
   const { offset, text } = pendingReturn ?? { offset: earlyOffset, text: '' };
   if (drag?.target === 'light') drag.returned = true;
   clearCarriageReturn();
+  const previousText = writing.value;
+  editSelection = [offset, offset];
   writing.setRangeText('\n' + text, offset, offset, 'end');
   writing.focus({ preventScroll: true });
   writing.dispatchEvent(new InputEvent('input'));
+  if (writing.value === previousText) return;
   advancePaper();
   playCarriage();
 }
@@ -365,6 +370,7 @@ title.addEventListener('input', () => {
 });
 
 writing.addEventListener('beforeinput', event => {
+  if (!composing) editSelection = [writing.selectionStart, writing.selectionEnd];
   if (!event.cancelable || !atWritingEnd()) return;
   if (pendingReturn && ['insertText', 'insertLineBreak', 'insertParagraph'].includes(event.inputType)) {
     event.preventDefault();
@@ -377,9 +383,22 @@ writing.addEventListener('beforeinput', event => {
 });
 
 writing.addEventListener('input', event => {
+  if (composing) return;
   clearCarriageReturn();
-  activeDraft().body = writing.value;
+  const draft = activeDraft();
+  const selection = editSelection ?? [draft.body.length, draft.body.length];
+  editSelection = undefined;
   sizePaper();
+  if (draft.images?.length && !event.inputType?.startsWith('delete') &&
+    paperTextRects(draft.images.map(imageBox)).length) {
+    writing.value = draft.body;
+    writing.setSelectionRange(...selection);
+    sizePaper();
+    positionStrikeHead();
+    imageStatus.textContent = 'Há uma imagem nesse espaço. Mova a imagem ou escreva em outra parte.';
+    return;
+  }
+  draft.body = writing.value;
   showWordCount();
   followTyping();
   const previousLine = caretLine;
@@ -397,12 +416,17 @@ writing.addEventListener('input', event => {
 writing.addEventListener('selectionchange', positionStrikeHead);
 writing.addEventListener('click', positionStrikeHead);
 writing.addEventListener('keyup', positionStrikeHead);
-writing.addEventListener('compositionstart', () => { composing = true; });
+writing.addEventListener('compositionstart', () => {
+  editSelection = [writing.selectionStart, writing.selectionEnd];
+  composing = true;
+});
 writing.addEventListener('compositionend', () => {
   composing = false;
+  if (writing.value !== activeDraft().body) writing.dispatchEvent(new InputEvent('input'));
   positionStrikeHead();
 });
 window.addEventListener('resize', () => {
+  updateImageExtent();
   sizePaper();
   if (pendingReturn) {
     if (drag?.target === 'light') returnPosition();
@@ -586,16 +610,176 @@ window.addEventListener('keydown', event => {
   } else if (document.body.classList.contains('focus-mode')) setFocusMode(false);
 });
 
-function renderPaperImages() {
+function imageBox(image) {
+  const width = paper.clientWidth;
+  return { x: image.x * width, y: image.y, width: image.width * width, height: image.height * width };
+}
+
+function intersects(a, b) {
+  return a.x < b.x + b.width && a.x + a.width > b.x &&
+    a.y < b.y + b.height && a.y + a.height > b.y;
+}
+
+function paperTextRects(targets) {
+  if (!writing.value.trim()) return [];
+  caretMirror.style.width = writing.clientWidth + 'px';
+  caretPrefix.data = writing.value;
+  caretTail.textContent = '';
+  const mirror = caretMirror.getBoundingClientRect();
+  const editor = writing.getBoundingClientRect();
+  const sheet = paper.getBoundingClientRect();
+  const left = editor.left - sheet.left - mirror.left;
+  const top = editor.top - sheet.top - mirror.top;
+  const box = rect => ({ x: rect.x + left, y: rect.y + top, width: rect.width, height: rect.height });
+  const range = document.createRange();
+  if (targets) {
+    range.selectNodeContents(caretPrefix);
+    if (![...range.getClientRects()].some(rect => targets.some(target => intersects(box(rect), target)))) return [];
+  }
+  const rectangles = [];
+  for (const word of writing.value.matchAll(/\S+/gu)) {
+    range.setStart(caretPrefix, word.index);
+    range.setEnd(caretPrefix, word.index + word[0].length);
+    for (const rect of range.getClientRects()) {
+      const bounds = box(rect);
+      if (targets) {
+        if (targets.some(target => intersects(bounds, target))) return [bounds];
+      } else rectangles.push(bounds);
+    }
+  }
+  return rectangles;
+}
+
+function updateImageExtent() {
   const images = activeDraft().images ?? [];
+  const bottom = Math.max(0, ...images.map(image => image.y + image.height * paper.clientWidth + 12));
+  paper.style.setProperty('--image-extent', bottom + 'px');
+}
+
+function positionImage(figure, image) {
+  figure.style.left = image.x * 100 + '%';
+  figure.style.top = image.y + 'px';
+  figure.style.width = image.width * 100 + '%';
+  figure.style.aspectRatio = image.width + ' / ' + image.height;
+}
+
+function adjustImage(figure, image, start, mode, dx, dy, text) {
+  const sheetWidth = paper.clientWidth;
+  const sheetHeight = paper.clientHeight;
+  const clamp = (number, min, max) => Math.max(min, Math.min(max, number));
+  const next = { ...start };
+  if (mode === 'move') {
+    next.x = clamp(start.x + dx, 0, sheetWidth - start.width);
+    next.y = clamp(start.y + dy, 0, sheetHeight - start.height);
+  } else {
+    if (mode !== 'height') next.width = clamp(start.width + dx, 28, sheetWidth - start.x);
+    if (mode !== 'width') next.height = clamp(start.height + dy, 28, sheetHeight - start.y);
+  }
+  if (text.some(rect => intersects(next, rect))) {
+    imageStatus.textContent = 'A imagem não pode cobrir uma palavra.';
+    return false;
+  }
+  const current = imageBox(image);
+  if (next.x === current.x && next.y === current.y && next.width === current.width && next.height === current.height) {
+    return false;
+  }
+  image.x = next.x / sheetWidth;
+  image.y = next.y;
+  image.width = next.width / sheetWidth;
+  image.height = next.height / sheetWidth;
+  positionImage(figure, image);
+  imageStatus.textContent = '';
+  return true;
+}
+
+function bindImageControls(figure, image) {
+  let gesture;
+  figure.addEventListener('pointerdown', event => {
+    if (gesture || !event.isPrimary || event.button !== 0 || event.target.closest('.image-remove')) return;
+    event.preventDefault();
+    const handle = event.target.closest('[data-resize]');
+    (handle ?? figure).focus({ preventScroll: true });
+    const controller = new AbortController();
+    gesture = {
+      id: event.pointerId, x: event.clientX, y: event.clientY,
+      mode: handle?.dataset.resize ?? 'move', start: imageBox(image),
+      original: { ...image }, text: paperTextRects(), controller,
+    };
+    figure.setPointerCapture(event.pointerId);
+    window.addEventListener('pointermove', move, { signal: controller.signal });
+    window.addEventListener('pointerup', finish, { signal: controller.signal });
+    window.addEventListener('pointercancel', finish, { signal: controller.signal });
+  });
+
+  function move(event) {
+    if (event.pointerId !== gesture?.id) return;
+    if (!figure.isConnected || (event.pointerType === 'mouse' && event.buttons === 0)) {
+      finish(event);
+      return;
+    }
+    adjustImage(figure, image, gesture.start, gesture.mode, event.clientX - gesture.x, event.clientY - gesture.y, gesture.text);
+  }
+
+  function finish(event) {
+    if (event.pointerId !== gesture?.id) return;
+    if (event.type !== 'pointerup' || !figure.isConnected) {
+      Object.assign(image, gesture.original);
+      positionImage(figure, image);
+    } else {
+      adjustImage(figure, image, gesture.start, gesture.mode, event.clientX - gesture.x, event.clientY - gesture.y, gesture.text);
+      if (['x', 'y', 'width', 'height'].some(key => image[key] !== gesture.original[key])) {
+        updateImageExtent();
+        saveDraftChanges();
+      }
+    }
+    gesture.controller.abort();
+    gesture = undefined;
+  }
+  figure.addEventListener('keydown', event => {
+    if (event.target.closest('.image-remove')) return;
+    const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    const direction = directions[event.key];
+    if (!direction) return;
+    event.preventDefault();
+    const mode = event.target.dataset.resize ?? 'move';
+    const step = event.shiftKey ? 16 : 5;
+    if (adjustImage(figure, image, imageBox(image), mode, direction[0] * step, direction[1] * step, paperTextRects())) {
+      updateImageExtent();
+      saveDraftChanges();
+    }
+  });
+}
+
+function renderPaperImages() {
+  const draft = activeDraft();
+  let images = draft.images ?? [];
+  if (images.some(image => typeof image === 'string')) {
+    const sheetWidth = paper.clientWidth;
+    const columns = Math.max(1, Math.floor((sheetWidth - 36) / 145));
+    const width = Math.min(128, (sheetWidth - 36) / columns);
+    images = images.map((image, index) => typeof image === 'string' ? {
+      source: image, x: (18 + index % columns * (width + 10)) / sheetWidth,
+      y: 26 + Math.floor(index / columns) * 106, width: width / sheetWidth, height: 96 / sheetWidth,
+    } : image);
+    draft.images = images;
+    draft.imageTextTop = 32 + Math.ceil(images.length / columns) * 106;
+  }
+  paper.classList.toggle('has-images', images.length > 0);
+  if (images.length) paper.style.setProperty('--image-text-top', (draft.imageTextTop ?? 32) + 'px');
+  updateImageExtent();
   paperImages.hidden = images.length === 0;
-  paperImages.replaceChildren(...images.map((source, index) => {
+  paperImages.replaceChildren(...images.map((placement, index) => {
     const figure = document.createElement('figure');
     figure.className = 'paper-image';
+    figure.tabIndex = 0;
+    figure.setAttribute('aria-label', 'Imagem ' + (index + 1) + '. Use as setas para mover.');
+    positionImage(figure, placement);
     const image = document.createElement('img');
-    image.src = source;
+    image.src = placement.source;
+    image.draggable = false;
     image.alt = 'Imagem ' + (index + 1) + ' do caderno';
     const remove = document.createElement('button');
+    remove.className = 'image-remove';
     remove.type = 'button';
     remove.textContent = '✕';
     remove.setAttribute('aria-label', 'Remover imagem ' + (index + 1));
@@ -607,11 +791,24 @@ function renderPaperImages() {
       writing.focus({ preventScroll: true });
     });
     figure.append(image, remove);
+    for (const [mode, icon, label] of [
+      ['width', '↔', 'Ajustar largura'], ['height', '↕', 'Ajustar altura'], ['both', '↘', 'Ajustar tamanho'],
+    ]) {
+      const handle = document.createElement('button');
+      handle.className = 'image-resize';
+      handle.type = 'button';
+      handle.textContent = icon;
+      handle.dataset.resize = mode;
+      handle.setAttribute('aria-label', label);
+      handle.title = label;
+      figure.append(handle);
+    }
+    bindImageControls(figure, placement);
     return figure;
   }));
 }
 
-async function addPaperImages(files) {
+async function addPaperImages(files, point) {
   if (!files.length || importingImages) return;
   const draft = activeDraft();
   const images = draft.images ??= [];
@@ -627,9 +824,22 @@ async function addPaperImages(files) {
         break;
       }
       try {
-        const { source, cutout } = await preparePaperImage(file);
-        if (draft.images !== images) break;
-        images.push(source);
+        const { source, cutout, width, height } = await preparePaperImage(file);
+        if (draft.images !== images || activeDraft() !== draft) break;
+        const sheetWidth = paper.clientWidth;
+        const sheetHeight = paper.clientHeight;
+        const scale = Math.min(180 / width, 145 / height, sheetWidth * 0.6 / width);
+        const pictureWidth = Math.max(28, width * scale);
+        const pictureHeight = Math.max(28, height * scale);
+        const x = Math.max(0, Math.min(sheetWidth - pictureWidth, point.x + added * 18 - pictureWidth / 2));
+        const y = Math.max(0, Math.min(sheetHeight - pictureHeight, point.y + added * 18 - pictureHeight / 2));
+        const placement = { source, x: x / sheetWidth, y, width: pictureWidth / sheetWidth, height: pictureHeight / sheetWidth };
+        if (paperTextRects([imageBox(placement)]).length) {
+          issue = 'Solte a imagem numa parte da folha sem texto.';
+          continue;
+        }
+        if (!images.length) draft.imageTextTop = writing.offsetTop;
+        images.push(placement);
         const wasSaved = draft.saved;
         if (saveDraftChanges(draft)) {
           added++;
@@ -679,7 +889,8 @@ paperWindow.addEventListener('drop', event => {
   paperWindow.classList.remove('file-over');
   if (!event.dataTransfer.files.length) return;
   event.preventDefault();
-  addPaperImages([...event.dataTransfer.files]);
+  const sheet = paper.getBoundingClientRect();
+  addPaperImages([...event.dataTransfer.files], { x: event.clientX - sheet.left, y: event.clientY - sheet.top });
 });
 
 function draftName(draft) {
@@ -794,7 +1005,7 @@ downloadButton.addEventListener('click', async () => {
   const draft = activeDraft();
   downloadButton.disabled = true;
   try {
-    await downloadLetterPdf({ title: draft.title.trim(), message: draft.body, images: [...(draft.images ?? [])] });
+    await downloadLetterPdf({ title: draft.title.trim(), message: draft.body, images: (draft.images ?? []).map(image => image.source) });
   } catch {
     saved.textContent = 'Não foi possível baixar a carta.';
   } finally {

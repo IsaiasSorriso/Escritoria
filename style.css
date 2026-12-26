@@ -182,24 +182,43 @@ body[data-scene="custom"] {
 }
 .paper-window.file-over .paper-reveal { outline: 2px dashed var(--accent); outline-offset: 3px; }
 .paper-images {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
-  position: relative;
-  z-index: 1;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
 }
 .paper-images[hidden] { display: none; }
-.paper-image { position: relative; margin: 0; }
-.paper-image img { display: block; max-width: min(180px, 38vw); max-height: 130px; object-fit: contain; }
+.paper-image {
+  position: absolute;
+  margin: 0;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: move;
+}
+.paper-image:is(:hover, :focus-within) { outline: 1px dashed #ffe0ac; }
+.paper-image img { display: block; width: 100%; height: 100%; pointer-events: none; }
 .paper-image button {
   position: absolute;
-  top: 0;
-  right: 0;
-  padding: 2px 6px;
+  z-index: 1;
+  opacity: 0;
   background: #342219;
   color: #fff0d4;
+}
+.paper-image:is(:hover, :focus-within) button { opacity: 1; }
+.paper-image .image-remove { top: 0; right: 0; padding: 2px 6px; }
+.paper-image .image-resize {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  touch-action: none;
+}
+.image-resize[data-resize="width"] { top: 50%; right: 0; translate: 0 -50%; cursor: ew-resize; }
+.image-resize[data-resize="height"] { bottom: 0; left: 50%; translate: -50% 0; cursor: ns-resize; }
+.image-resize[data-resize="both"] { bottom: 0; right: 0; cursor: nwse-resize; }
+@media (hover: none) {
+  .paper-image button { opacity: 1; }
 }
 #image-status:empty { display: none; }
 .paper-reveal {
@@ -244,7 +263,8 @@ body[data-scene="custom"] {
   scrollbar-color: #8d6e50 #776355;
 }
 .paper {
-  min-height: 100%;
+  position: relative;
+  min-height: max(100%, var(--image-extent, 0px));
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -253,6 +273,10 @@ body[data-scene="custom"] {
     repeating-linear-gradient(94deg, #3829220c 0 1px, transparent 1px 5px),
     linear-gradient(#64534b, #856a57 77%, #634634);
   box-shadow: inset 0 0 65px #21130c8c;
+}
+.paper.has-images {
+  justify-content: flex-start;
+  padding-top: var(--image-text-top);
 }
 .paper-light {
   --beam-x: calc(var(--strike-x) - var(--paper-inset));
