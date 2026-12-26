@@ -7,6 +7,8 @@ const share = document.querySelector('#share-letter');
 const linkField = document.querySelector('#letter-url');
 const copyStatus = document.querySelector('#copy-status');
 const envelope = document.querySelector('#open-envelope');
+const closeEnvelope = document.querySelector('#close-envelope');
+const envelopeAction = document.querySelector('#envelope-action');
 const envelopeScene = document.querySelector('#envelope-scene');
 const letterTrack = document.querySelector('#letter-track');
 const openedLetter = document.querySelector('#opened-letter');
@@ -19,6 +21,7 @@ const maxPayloadLength = 8000;
 const letterScenes = new Set(['classic', 'night', 'forest', 'candle', 'prince', 'custom']);
 let letterAppearance;
 let receivedLetter;
+let letterAnimation;
 
 function encodeLetter(letter) {
   const bytes = new TextEncoder().encode(JSON.stringify(letter));
@@ -81,28 +84,61 @@ function openReceivedLetter(letter) {
   document.querySelector('#letter-sender').textContent = letter.sender;
 }
 
+function afterLetterAnimation(name, finish) {
+  const animation = letterTrack.getAnimations().find(candidate => candidate.animationName === name);
+  letterAnimation = animation;
+  if (!animation) {
+    finish();
+    return;
+  }
+  const complete = () => {
+    if (letterAnimation !== animation) return;
+    letterAnimation = undefined;
+    finish();
+  };
+  animation.finished.then(complete, complete);
+}
+
+function resetEnvelope() {
+  letterAnimation = undefined;
+  envelopeScene.classList.remove('is-open', 'is-revealed', 'is-closing');
+  envelope.setAttribute('aria-expanded', 'false');
+  envelope.disabled = false;
+  envelopeAction.hidden = false;
+  openedLetter.hidden = true;
+  receivedActions.hidden = true;
+  closeEnvelope.disabled = false;
+  backToWriting.hidden = false;
+  downloadStatus.textContent = '';
+  document.body.classList.remove('letter-open');
+}
+
 envelope.addEventListener('click', () => {
   envelopeScene.classList.add('is-open');
   envelope.setAttribute('aria-expanded', 'true');
   envelope.disabled = true;
-  document.querySelector('#envelope-action').hidden = true;
+  envelopeAction.hidden = true;
   openedLetter.hidden = false;
-  const reveal = () => {
+  afterLetterAnimation('draw-letter', () => {
     envelopeScene.classList.add('is-revealed');
     receivedActions.hidden = false;
     backToWriting.hidden = true;
     document.body.classList.add('letter-open');
     openedLetter.focus({ preventScroll: true });
     openedLetter.scrollIntoView({ block: 'nearest' });
-  };
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) reveal();
-  else {
-    letterTrack.onanimationend = event => {
-      if (event.target !== letterTrack) return;
-      letterTrack.onanimationend = null;
-      reveal();
-    };
-  }
+  });
+});
+
+closeEnvelope.addEventListener('click', () => {
+  closeEnvelope.disabled = true;
+  envelopeScene.classList.add('is-closing');
+  envelopeScene.classList.remove('is-revealed');
+  openedLetter.scrollIntoView({ block: 'start' });
+  afterLetterAnimation('return-letter', () => {
+    resetEnvelope();
+    envelope.focus({ preventScroll: true });
+    envelope.scrollIntoView({ block: 'nearest' });
+  });
 });
 
 downloadLetter.addEventListener('click', async () => {
@@ -170,19 +206,10 @@ function showLetterPage() {
   const payload = new URLSearchParams(location.hash.slice(1)).get('carta');
   composer.hidden = payload !== null;
   receivedLetter = undefined;
-  receivedActions.hidden = true;
-  backToWriting.hidden = false;
-  document.body.classList.remove('letter-open');
+  resetEnvelope();
   document.querySelector('#delivery').hidden = true;
   document.querySelector('#invalid-letter').hidden = true;
   if (payload !== null) {
-    envelopeScene.classList.remove('is-open', 'is-revealed');
-    envelope.setAttribute('aria-expanded', 'false');
-    envelope.disabled = false;
-    document.querySelector('#envelope-action').hidden = false;
-    downloadStatus.textContent = '';
-    openedLetter.hidden = true;
-    letterTrack.onanimationend = null;
     const letter = decodeLetter(payload);
     applyLetterAppearance(letter?.appearance);
     if (letter) openReceivedLetter(letter);

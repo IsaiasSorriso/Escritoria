@@ -6,9 +6,9 @@
   <meta name="referrer" content="no-referrer">
   <title>Cartas da Escritoria</title>
   <link rel="stylesheet" href="./style.css?v=pequeno-principe-2">
-  <link rel="stylesheet" href="./carta.css?v=rosas-na-carta">
+  <link rel="stylesheet" href="./carta.css?v=fechar-envelope">
   <script src="./letter-pdf.js" defer></script>
-  <script src="./carta.js?v=tema-da-carta" defer></script>
+  <script src="./carta.js?v=fechar-envelope" defer></script>
 </head>
 <body class="letters">
   <header class="letters-header">
@@ -17,6 +17,7 @@
     <div id="received-letter-actions" class="received-letter-actions" hidden>
       <a href="./carta.html?escrever">Escrever uma carta</a>
       <button id="download-letter" type="button" class="primary">Baixar carta</button>
+      <button id="close-envelope" type="button" aria-controls="opened-letter">Voltar ao envelope</button>
       <span id="letter-download-status" role="status"></span>
     </div>
   </header>
