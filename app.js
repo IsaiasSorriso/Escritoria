@@ -37,6 +37,7 @@ const draftCategories = new Map([...draftCategory.options].map(option => [option
 const activeDraftName = document.querySelector('#active-draft-name');
 const categoryStatus = document.querySelector('#category-status');
 const soundButton = document.querySelector('#mute-button');
+const returnDing = document.querySelector('#return-ding');
 const volumeControl = document.querySelector('#effects-volume');
 const volumeValue = document.querySelector('#volume-value');
 const appearance = document.querySelector('#appearance');
@@ -415,11 +416,14 @@ function playBell() {
 }
 
 function playCarriage() {
+  if (state.sound && state.volume > 0) {
+    returnDing.currentTime = 0;
+    void returnDing.play().catch(() => {});
+  }
   const context = audioContext();
   if (!context) return;
   playNoise(context, { frequency: 680, pitch: 0.46, strength: 0.32, duration: 0.1 });
   playNoise(context, { frequency: 1420, pitch: 0.7, strength: 0.35, duration: 0.07, delay: 0.07 });
-  playChime(context, [[1930, 0.09, 0.17], [2970, 0.027, 0.09]], 0.045);
 }
 
 function followTyping() {
@@ -512,6 +516,8 @@ soundButton.addEventListener('click', () => {
 function updateVolume() {
   soundButton.setAttribute('aria-pressed', state.sound);
   volumeValue.textContent = state.volume + '%';
+  returnDing.volume = state.volume / 100;
+  if (!state.sound || state.volume === 0) returnDing.pause();
   if (effectsGain) {
     effectsGain.gain.value = maxEffectsGain * state.volume / 100;
   }
