@@ -174,13 +174,6 @@ body[data-scene="custom"] {
   background: center / contain no-repeat;
   filter: drop-shadow(0 4px 6px #0b102570);
 }
-[data-scene="prince"] .theme-prince {
-  top: max(var(--paper-top), clamp(35px, 9.25vw, 73px));
-  left: 0;
-  translate: 0 -66%;
-  width: clamp(52px, 11vw, 110px);
-  background-image: url("./prince-seated.webp?v=2");
-}
 [data-scene="prince"] .theme-fox {
   right: calc(-1 * var(--paper-inset) + 2px);
   bottom: -1px;
@@ -684,7 +677,6 @@ h1 { margin: 0; font: 26px Georgia, serif; }
   border-top: 1px solid #d9ae6e30;
 }
 @media (max-width: 540px) {
-  [data-scene="prince"] .theme-prince { width: clamp(52px, 14vw, 70px); }
   [data-scene="prince"] .theme-fox { width: clamp(44px, 12vw, 63px); }
   .paper-window { height: clamp(255px, 58dvh, 560px); }
   .desk { padding-top: 20px; }
